@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../../lib/auth";
 import {
     listQueue,
     getPostSettings,
@@ -14,27 +13,27 @@ import {
     type PostStatus,
 } from "../../../lib/posts";
 import { getAutoReplySettings } from "../../../lib/google";
+import { apiMe, unauthorized, forbidden } from "../../../lib/access";
 import { generatePostImage } from "../../../lib/images";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
-const unauthorized = () => new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
 /** Queue + settings for the posts screen. */
 export const GET: APIRoute = async ({ request, url }) => {
-    if (!(await checkAuth(request))) return unauthorized();
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const status = (url.searchParams.get("status") || undefined) as PostStatus | undefined;
         const location = url.searchParams.get("location") || undefined;
+        if (location && !me.canLocation(location)) return forbidden();
         const [queue, settings] = await Promise.all([listQueue(status, location), getPostSettings()]);
-        return json({ queue, settings });
+        return json({
+            queue: queue.filter((p) => me.canLocation(p.location_name)),
+            settings: settings.filter((s) => me.canLocation(s.location_name)),
+        });
     } catch (err: any) {
         return json({ error: err.message }, 500);
     }
@@ -51,11 +50,19 @@ export const GET: APIRoute = async ({ request, url }) => {
  * discard        — drop a draft
  */
 export const POST: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) return unauthorized();
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const body = await request.json();
         const action = body.action;
+
+        // Every action names a business directly (location_name) or through a post (id).
+        if (body.location_name && !me.canLocation(body.location_name)) return forbidden();
+        if (body.id) {
+            const target = await getQueuedPost(body.id);
+            if (target && !me.canLocation(target.location_name)) return forbidden();
+        }
 
         if (action === "generate") {
             if (!body.location_name) return json({ error: "location_name is required" }, 400);

@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../lib/auth";
 import {
     AI_SETTING_KEYS,
     ANTHROPIC_BASE_URL,
@@ -12,6 +11,7 @@ import {
 } from "../../lib/settings";
 import { testAiConnection } from "../../lib/ai";
 import { IMAGE_SETTING_KEYS, getImageConfig, imageProviderReady, imagesUsedToday, testImageConnection, type ImageProvider } from "../../lib/images";
+import { apiMe, unauthorized, forbidden } from "../../lib/access";
 
 const SECRET_KEYS = new Set(["ANTHROPIC_API_KEY", "AGENTROUTER_API_KEY", "AGENTROUTER_PROXY_KEY", "IMAGE_API_KEY", "CF_AI_TOKEN"]);
 const ALL_KEYS: readonly string[] = [...AI_SETTING_KEYS, ...IMAGE_SETTING_KEYS];
@@ -19,11 +19,6 @@ const ALL_KEYS: readonly string[] = [...AI_SETTING_KEYS, ...IMAGE_SETTING_KEYS];
 type Connection = AiProvider | ImageProvider;
 const CONNECTIONS: Connection[] = ["anthropic", "agentrouter", "cloudflare", "gemini"];
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -83,7 +78,9 @@ async function describe() {
 }
 
 export const GET: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) return json({ error: "Unauthorized" }, 401);
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    if (!me.isAdmin) return forbidden();
     try {
         return json(await describe());
     } catch (err: any) {
@@ -97,7 +94,9 @@ export const GET: APIRoute = async ({ request }) => {
  * are only ever accepted here, never echoed back in full.
  */
 export const PUT: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) return json({ error: "Unauthorized" }, 401);
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    if (!me.isAdmin) return forbidden();
     let body: Record<string, unknown>;
     try {
         body = await request.json();
@@ -135,7 +134,9 @@ export const PUT: APIRoute = async ({ request }) => {
  * being typed again. Nothing is saved.
  */
 export const POST: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) return json({ error: "Unauthorized" }, 401);
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    if (!me.isAdmin) return forbidden();
     let body: Record<string, unknown> = {};
     try {
         body = await request.json();

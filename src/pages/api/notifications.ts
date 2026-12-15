@@ -1,21 +1,16 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../lib/auth";
 import { queryD1 } from "../../lib/storage";
+import { apiMe, unauthorized, forbidden } from "../../lib/access";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 export const GET: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
-    const { results } = await queryD1(
-        "SELECT * FROM notifications ORDER BY created_at DESC LIMIT 50"
+    const { results: all } = await queryD1(
+        "SELECT * FROM notifications ORDER BY created_at DESC LIMIT 200"
     );
+    const results = all.filter((n: any) => me.isAdmin || me.canLocation(n.location_name)).slice(0, 50);
     const unread = results.filter((n: any) => !n.read).length;
 
     return new Response(JSON.stringify({ notifications: results, unread }), {
@@ -26,9 +21,8 @@ export const GET: APIRoute = async ({ request }) => {
 
 /** Marks notifications as read — one (body {id}) or all (empty body). */
 export const PATCH: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     let id: string | undefined;
     try {
@@ -37,10 +31,22 @@ export const PATCH: APIRoute = async ({ request }) => {
         /* empty body = mark all */
     }
 
-    if (id) {
-        await queryD1("UPDATE notifications SET read = 1 WHERE id = ?", [id]);
+    if (me.isAdmin) {
+        if (id) {
+            await queryD1("UPDATE notifications SET read = 1 WHERE id = ?", [id]);
+        } else {
+            await queryD1("UPDATE notifications SET read = 1 WHERE read = 0");
+        }
     } else {
-        await queryD1("UPDATE notifications SET read = 1 WHERE read = 0");
+        // A client only ever marks their own businesses' notifications.
+        const mine = [...me.locations];
+        if (mine.length) {
+            const marks = mine.map(() => "?").join(", ");
+            await queryD1(
+                `UPDATE notifications SET read = 1 WHERE location_name IN (${marks})${id ? " AND id = ?" : " AND read = 0"}`,
+                id ? [...mine, id] : mine,
+            );
+        }
     }
     return new Response(JSON.stringify({ message: "Marked read" }), { status: 200 });
 };

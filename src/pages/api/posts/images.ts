@@ -1,19 +1,13 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../../lib/auth";
 import { queryD1 } from "../../../lib/storage";
 import { uploadImage, deleteImage, keyFromUrl, r2Configured, r2ConfigError, ALLOWED_IMAGE_TYPES } from "../../../lib/r2";
 import { listImages } from "../../../lib/posts";
 import { imagesConfigured } from "../../../lib/images";
+import { apiMe, unauthorized, forbidden } from "../../../lib/access";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-const unauthorized = () => json({ error: "Unauthorized" }, 401);
 
 // Vercel caps a serverless request body at 4.5MB; anything larger never reaches
 // this handler, so reject just below that with a message the user can act on.
@@ -21,10 +15,12 @@ const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Image library for one business. */
 export const GET: APIRoute = async ({ request, url }) => {
-    if (!(await checkAuth(request))) return unauthorized();
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     const location = url.searchParams.get("location");
     if (!location) return json({ error: "location is required" }, 400);
+    if (!me.canLocation(location)) return forbidden();
 
     try {
         const images = await listImages(location);
@@ -36,12 +32,14 @@ export const GET: APIRoute = async ({ request, url }) => {
 
 /** Uploads one image into a business's library. */
 export const POST: APIRoute = async ({ request, url }) => {
-    if (!(await checkAuth(request))) return unauthorized();
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     if (!r2Configured()) return json({ error: r2ConfigError() }, 400);
 
     const location = url.searchParams.get("location");
     if (!location) return json({ error: "location is required" }, 400);
+    if (!me.canLocation(location)) return forbidden();
 
     try {
         const form = await request.formData();
@@ -72,15 +70,17 @@ export const POST: APIRoute = async ({ request, url }) => {
 
 /** Removes an image from the library and from storage. */
 export const DELETE: APIRoute = async ({ request, url }) => {
-    if (!(await checkAuth(request))) return unauthorized();
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     const id = url.searchParams.get("id");
     if (!id) return json({ error: "id is required" }, 400);
 
     try {
-        const { results } = await queryD1("SELECT url FROM post_images WHERE id = ? LIMIT 1", [id]);
+        const { results } = await queryD1("SELECT url, location_name FROM post_images WHERE id = ? LIMIT 1", [id]);
         const row = results[0];
         if (!row) return json({ error: "Image not found" }, 404);
+        if (!me.canLocation(row.location_name)) return forbidden();
 
         // Drop the row first: a stale object in the bucket is harmless, a row
         // pointing at a deleted object would break any post that used it.

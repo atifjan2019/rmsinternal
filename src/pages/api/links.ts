@@ -1,22 +1,16 @@
 import type { APIRoute } from 'astro';
-import { getAllLinks, addLink, deleteLink, updateLink } from '../../lib/storage';
-import { verifySession } from '../../lib/auth';
+import { getAllLinks, addLink, deleteLink, updateLink, queryD1 } from '../../lib/storage';
 import { v4 as uuidv4 } from 'uuid';
 import { nanoid } from 'nanoid';
+import { apiMe, unauthorized, forbidden } from "../../lib/access";
 
-// Helper to check auth
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get('cookie') || '';
-    const match = cookies.match(/admin_session=([^;]+)/);
-    const token = match ? match[1] : undefined;
-    const user = await verifySession(token);
-    return !!user;
-}
 
 export const GET: APIRoute = async ({ request }) => {
-    // GET is public (needed for review pages to load)
+    // Signed-in only: the public review page reads its own link server-side (review/[slug].astro).
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
     try {
-        const links = await getAllLinks();
+        const links = (await getAllLinks()).filter((l) => me.canLink(l.id));
         return new Response(JSON.stringify(links), {
             status: 200,
             headers: { 'Content-Type': 'application/json' }
@@ -28,9 +22,8 @@ export const GET: APIRoute = async ({ request }) => {
 
 export const POST: APIRoute = async ({ request }) => {
     // Require auth for creating links
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const body = await request.json();
@@ -52,6 +45,10 @@ export const POST: APIRoute = async ({ request }) => {
         };
 
         await addLink(newLink);
+        // A client's new review page is theirs straight away.
+        if (!me.isAdmin) {
+            await queryD1("INSERT OR IGNORE INTO user_links (user_id, link_id) VALUES (?, ?)", [me.id, newLink.id]);
+        }
         console.log("Successfully created link:", slug);
         return new Response(JSON.stringify(newLink), { status: 201 });
     } catch (error: any) {
@@ -62,13 +59,13 @@ export const POST: APIRoute = async ({ request }) => {
 
 export const DELETE: APIRoute = async ({ request, url }) => {
     // Require auth for deleting links
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const id = url.searchParams.get('id');
         if (!id) return new Response(JSON.stringify({ error: 'Link ID is required' }), { status: 400 });
+        if (!me.canLink(id)) return forbidden();
 
         console.log("Attempting to delete link:", id);
         const deleted = await deleteLink(id);
@@ -85,13 +82,13 @@ export const DELETE: APIRoute = async ({ request, url }) => {
 
 export const PATCH: APIRoute = async ({ request, url }) => {
     // Require auth for updating links
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const id = url.searchParams.get('id');
         if (!id) return new Response(JSON.stringify({ error: 'Link ID is required' }), { status: 400 });
+        if (!me.canLink(id)) return forbidden();
 
         const body = await request.json();
         const success = await updateLink(id, body);

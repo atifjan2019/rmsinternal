@@ -106,6 +106,7 @@ export async function addLink(link: ReviewLink): Promise<ReviewLink> {
 
 export async function deleteLink(id: string): Promise<boolean> {
   const { success, changes } = await queryD1("DELETE FROM links WHERE id = ?", [id]);
+  if (success) await queryD1("DELETE FROM user_links WHERE link_id = ?", [id]);
   console.log(`Delete operation: success=${success}, changes=${changes}, id=${id}`);
   return success;
 }

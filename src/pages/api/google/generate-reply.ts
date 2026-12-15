@@ -1,18 +1,12 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../../lib/auth";
 import { generateReviewReply, aiConfigured } from "../../../lib/ai";
+import { apiMe, unauthorized, forbidden } from "../../../lib/access";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 /** Generates an AI reply draft for a review (does not post it). */
 export const POST: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     if (!(await aiConfigured())) {
         return new Response(JSON.stringify({ error: "No AI connection is set up. Add a key on the Settings page." }), { status: 400 });

@@ -1,13 +1,17 @@
 import type { AstroGlobal } from "astro";
-import { verifySession } from "./auth";
+import { meFromToken, type Me } from "./access";
 
 /**
- * The signed-in admin for a page, or null. Every admin page calls this and
- * redirects to /login on null, so the check lives in one place.
+ * The signed-in user for a page, or null. Every admin page calls this and
+ * redirects to /login on null, so the check lives in one place. The result is
+ * kept on Astro.locals so the layout can read it without asking again.
  */
-export async function pageUser(Astro: AstroGlobal) {
+export async function pageUser(Astro: AstroGlobal): Promise<Me | null> {
+    const locals = Astro.locals as { me?: Me | null };
+    if (locals.me !== undefined) return locals.me;
     const cookie = Astro.cookies.get("admin_session")?.value;
-    return verifySession(cookie);
+    locals.me = await meFromToken(cookie);
+    return locals.me;
 }
 
 /** Where to send someone back to after signing in. */

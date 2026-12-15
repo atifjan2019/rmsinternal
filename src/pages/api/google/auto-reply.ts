@@ -1,20 +1,14 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../../lib/auth";
 import { getAutoReplySettings, saveAutoReplySettings } from "../../../lib/google";
 import { runAutoReply } from "../../../lib/autoreply";
+import { apiMe, unauthorized, forbidden } from "../../../lib/access";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 export const GET: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
-    const settings = await getAutoReplySettings();
+    const settings = (await getAutoReplySettings()).filter((s) => me.canLocation(s.location_name));
     return new Response(JSON.stringify(settings), {
         status: 200,
         headers: { "Content-Type": "application/json" },
@@ -22,9 +16,8 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
 
     try {
         const body = await request.json();
@@ -33,6 +26,7 @@ export const POST: APIRoute = async ({ request }) => {
         if (!location_name) {
             return new Response(JSON.stringify({ error: "location_name is required" }), { status: 400 });
         }
+        if (!me.canLocation(location_name)) return forbidden();
 
         await saveAutoReplySettings({
             location_name,
@@ -54,9 +48,9 @@ export const POST: APIRoute = async ({ request }) => {
 
 /** Manual "run now" trigger from the dashboard. */
 export const PUT: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    if (!me.isAdmin) return forbidden();
 
     try {
         const results = await runAutoReply();

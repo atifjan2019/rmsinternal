@@ -6,6 +6,8 @@ export interface GoogleStatus {
     email: string | null;
     configured: boolean;
     ai: boolean;
+    /** Clients cannot connect Google, pick businesses or run auto-reply for everyone. */
+    isAdmin?: boolean;
 }
 
 export interface AutoReplySettings {
@@ -160,14 +162,14 @@ export default function BusinessList() {
                             <p className="text-xs text-slate-500">{status?.email || "Business Profile account"}</p>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2">
+                    {status?.isAdmin !== false && <div className="flex flex-wrap items-center gap-2">
                         <button type="button" onClick={runNow} disabled={running} className={btn.primary}>
                             {running ? "Running" : "Run auto-reply now"}
                         </button>
                         <ConfirmButton className={btn.secondary} confirmLabel="Disconnect" onConfirm={disconnect}>
                             Disconnect
                         </ConfirmButton>
-                    </div>
+                    </div>}
                 </div>
             </Card>
 
@@ -176,7 +178,7 @@ export default function BusinessList() {
                     title="Businesses"
                     description={`${visible.length} shown, ${visible.filter((l) => l.autoReply?.enabled).length} with auto-reply on${cachedAt ? `. List from ${new Date(cachedAt).toLocaleString()}` : ""}`}
                     actions={
-                        <>
+                        status?.isAdmin === false ? undefined : <>
                             <a href="/reviews/select" className={btn.secondary}>Choose which to show</a>
                             <button type="button" onClick={refresh} disabled={refreshing} className={btn.secondary}>
                                 {refreshing ? "Refreshing" : "Refresh from Google"}
@@ -196,7 +198,7 @@ export default function BusinessList() {
                 </div>
                 {visible.length === 0 ? (
                     <p className="px-5 pb-8 text-center text-sm text-slate-500">
-                        No businesses are selected. <a href="/reviews/select" className="font-semibold underline">Choose which to show.</a>
+                        {status?.isAdmin === false ? "No businesses are assigned to you yet. Ask your account manager." : <>No businesses are selected. <a href="/reviews/select" className="font-semibold underline">Choose which to show.</a></>}
                     </p>
                 ) : shown.length === 0 ? (
                     <p className="px-5 pb-8 text-center text-sm text-slate-500">Nothing matches that search.</p>

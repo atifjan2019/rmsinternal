@@ -67,3 +67,10 @@ CREATE TABLE IF NOT EXISTS image_usage (
     day TEXT PRIMARY KEY,
     count INTEGER NOT NULL DEFAULT 0
 );
+
+-- Users and what each client can see (2026-12-15). role 'admin' sees everything; 'client' sees only
+-- the review pages (user_links) and Google locations (user_locations) assigned on /users.
+-- ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin';
+-- ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
+CREATE TABLE IF NOT EXISTS user_links (user_id TEXT NOT NULL, link_id TEXT NOT NULL, PRIMARY KEY (user_id, link_id));
+CREATE TABLE IF NOT EXISTS user_locations (user_id TEXT NOT NULL, location_name TEXT NOT NULL, PRIMARY KEY (user_id, location_name));

@@ -1,0 +1,11 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import UsersManager from '../components/UsersManager';
+import { pageUser, loginUrl } from '../lib/page';
+const me = await pageUser(Astro);
+if (!me) return Astro.redirect(loginUrl(Astro));
+if (!me.isAdmin) return Astro.redirect('/dashboard');
+---
+<AppShell title="Users" description="Who can sign in, and which businesses and review pages each client can see.">
+  <UsersManager client:load />
+</AppShell>

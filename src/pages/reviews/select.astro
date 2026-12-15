@@ -2,7 +2,9 @@
 import AppShell from '../../layouts/AppShell.astro';
 import SelectBusinesses from '../../components/SelectBusinesses';
 import { pageUser, loginUrl } from '../../lib/page';
-if (!(await pageUser(Astro))) return Astro.redirect(loginUrl(Astro));
+const me = await pageUser(Astro);
+if (!me) return Astro.redirect(loginUrl(Astro));
+if (!me.isAdmin) return Astro.redirect('/dashboard');
 ---
 <AppShell title="Choose businesses" description="Which of your Google businesses appear in this app." crumbs={[{ label: 'Google Reviews', href: '/reviews' }]} section="reviews">
   <SelectBusinesses client:load />

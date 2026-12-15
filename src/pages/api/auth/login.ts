@@ -8,7 +8,7 @@ export const POST: APIRoute = async ({ request }) => {
         // 1. Find user
         const user = await getUserByUsername(username);
 
-        if (!user) {
+        if (!user || Number((user as any).active ?? 1) !== 1) {
             return new Response(JSON.stringify({ error: "Invalid credentials" }), { status: 401 });
         }
 

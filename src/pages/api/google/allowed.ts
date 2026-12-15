@@ -1,19 +1,20 @@
 import type { APIRoute } from "astro";
-import { verifySession } from "../../../lib/auth";
 import { queryD1 } from "../../../lib/storage";
+import { apiMe, unauthorized, forbidden } from "../../../lib/access";
 
-async function checkAuth(request: Request): Promise<boolean> {
-    const cookies = request.headers.get("cookie") || "";
-    const match = cookies.match(/admin_session=([^;]+)/);
-    return !!(await verifySession(match ? match[1] : undefined));
-}
 
 const KEY = "allowed_locations";
 
 /** Which business locations are shown in the dashboard. null/absent = all of them. */
 export const GET: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    // A client's list is simply the businesses assigned to them.
+    if (!me.isAdmin) {
+        return new Response(JSON.stringify({ allowed: [...me.locations] }), {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+        });
     }
 
     // A failed read must not look like "nothing saved": queryD1 swallows D1
@@ -55,9 +56,9 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
-    if (!(await checkAuth(request))) {
-        return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
-    }
+    const me = await apiMe(request);
+    if (!me) return unauthorized();
+    if (!me.isAdmin) return forbidden();
 
     try {
         const { allowed } = await request.json();
