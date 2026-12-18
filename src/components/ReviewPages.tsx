@@ -66,20 +66,20 @@ export default function ReviewPages() {
                 />
             ) : (
                 <Card>
-                    <ul className="divide-y divide-slate-100">
+                    <ul className="divide-y divide-line">
                         {links.map((link) => (
                             <li key={link.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
                                 <div className="flex min-w-0 flex-1 items-center gap-4">
                                     {link.logoUrl ? (
-                                        <img src={link.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
+                                        <img src={link.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover ring-1 ring-line" />
                                     ) : (
-                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold text-slate-400">
+                                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-seg text-sm font-bold text-faint">
                                             {link.businessName.charAt(0)}
                                         </span>
                                     )}
                                     <div className="min-w-0">
-                                        <p className="truncate text-sm font-semibold text-slate-900">{link.businessName}</p>
-                                        <p className="truncate text-xs text-slate-500">
+                                        <p className="truncate text-sm font-semibold text-ink">{link.businessName}</p>
+                                        <p className="truncate text-xs text-muted">
                                             {origin}/review/{link.slug} · created {new Date(link.createdAt).toLocaleDateString()}
                                         </p>
                                     </div>
@@ -90,7 +90,7 @@ export default function ReviewPages() {
                                     </button>
                                     <a href={`/review/${link.slug}`} target="_blank" rel="noopener noreferrer" className={btn.small}>Open</a>
                                     <a href={`/review-pages/${link.id}`} className={btn.small}>Edit</a>
-                                    <ConfirmButton className={`${btn.small} text-red-600`} confirmLabel="Delete" onConfirm={() => remove(link.id)}>
+                                    <ConfirmButton className={`${btn.smallDanger}`} confirmLabel="Delete" onConfirm={() => remove(link.id)}>
                                         Delete
                                     </ConfirmButton>
                                 </div>

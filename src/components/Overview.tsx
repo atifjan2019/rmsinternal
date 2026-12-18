@@ -74,7 +74,7 @@ export default function Overview() {
                 </Notice>
             )}
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="stat-grid grid grid-cols-2 lg:grid-cols-4">
                 <Stat label="Businesses" value={locations.length} href="/reviews" hint={status?.connected ? `${autoOn} with auto-reply on` : "Google not connected"} />
                 <Stat label="Posts awaiting approval" value={drafts.length} href="/posts" hint={drafts.length ? "Check and publish" : "Nothing waiting"} />
                 <Stat label="Review pages" value={links} href="/review-pages" hint="Links you send to customers" />
@@ -85,21 +85,21 @@ export default function Overview() {
                 <Card>
                     <CardHeader title="Your businesses" description="Open one to read and answer its reviews." actions={<a href="/reviews" className={btn.small}>All businesses</a>} />
                     {locations.length === 0 ? (
-                        <p className="px-5 py-8 text-center text-sm text-slate-500">
+                        <p className="px-5 py-8 text-center text-sm text-muted">
                             {status?.connected ? "No businesses selected yet." : "Connect Google to see your businesses."}
                         </p>
                     ) : (
-                        <ul className="divide-y divide-slate-100">
+                        <ul className="divide-y divide-line">
                             {locations.slice(0, 6).map((loc) => (
                                 <li key={loc.name}>
-                                    <a href={`/business/${locationId(loc.name)}`} className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-slate-50">
+                                    <a href={`/business/${locationId(loc.name)}`} className="flex items-center justify-between gap-3 px-5 py-3.5 hover:bg-rail">
                                         <span className="min-w-0">
-                                            <span className="block truncate text-sm font-semibold text-slate-900">{loc.title}</span>
-                                            <span className="block truncate text-xs text-slate-500">{loc.address || "No address"}</span>
+                                            <span className="block truncate text-sm font-semibold text-ink">{loc.title}</span>
+                                            <span className="block truncate text-xs text-muted">{loc.address || "No address"}</span>
                                         </span>
                                         <span className="flex shrink-0 items-center gap-2">
                                             {loc.autoReply?.enabled && (
-                                                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Auto-reply on</span>
+                                                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Auto-reply on</span>
                                             )}
                                             <Chevron />
                                         </span>
@@ -113,20 +113,20 @@ export default function Overview() {
                 <Card>
                     <CardHeader title="Posts awaiting approval" description="Written by the AI, waiting for you to check." actions={<a href="/posts" className={btn.small}>All posts</a>} />
                     {drafts.length === 0 ? (
-                        <p className="px-5 py-8 text-center text-sm text-slate-500">Nothing waiting for approval.</p>
+                        <p className="px-5 py-8 text-center text-sm text-muted">Nothing waiting for approval.</p>
                     ) : (
-                        <ul className="divide-y divide-slate-100">
+                        <ul className="divide-y divide-line">
                             {drafts.slice(0, 5).map((p) => (
                                 <li key={p.id}>
-                                    <a href={`/business/${locationId(p.location_name)}/posts#post-${p.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-slate-50">
+                                    <a href={`/business/${locationId(p.location_name)}/posts#post-${p.id}`} className="flex items-center gap-3 px-5 py-3.5 hover:bg-rail">
                                         {p.image_url ? (
-                                            <img src={p.image_url} alt="" className="h-12 w-16 shrink-0 rounded-md object-cover" />
+                                            <img src={p.image_url} alt="" className="h-12 w-16 shrink-0 rounded-lg object-cover" />
                                         ) : (
-                                            <span className="h-12 w-16 shrink-0 rounded-md bg-slate-100" />
+                                            <span className="h-12 w-16 shrink-0 rounded-lg bg-seg" />
                                         )}
                                         <span className="min-w-0">
-                                            <span className="block truncate text-sm font-semibold text-slate-900">{p.location_title}</span>
-                                            <span className="line-clamp-1 text-xs text-slate-500">{p.summary}</span>
+                                            <span className="block truncate text-sm font-semibold text-ink">{p.location_title}</span>
+                                            <span className="line-clamp-1 text-xs text-muted">{p.summary}</span>
                                         </span>
                                         <Chevron />
                                     </a>
@@ -143,23 +143,23 @@ export default function Overview() {
 function Stat({ label, value, hint, href }: { label: string; value: number; hint?: string; href?: string }) {
     const inner = (
         <>
-            <p className="text-sm font-semibold text-slate-500">{label}</p>
-            <p className="mt-1 text-3xl font-bold text-slate-900">{value}</p>
-            {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+            <p className="text-[13px] font-medium text-muted">{label}</p>
+            <p className="mt-1 text-[28px] font-semibold leading-9 tracking-tight text-ink [font-variant-numeric:tabular-nums]">{value}</p>
+            {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
         </>
     );
     return href ? (
-        <a href={href} className="rounded-xl border border-slate-200 bg-white px-5 py-4 transition-colors hover:border-slate-300 hover:bg-slate-50">
+        <a href={href} className="min-w-0 px-4 py-4 transition-colors hover:bg-rail sm:px-5">
             {inner}
         </a>
     ) : (
-        <div className="rounded-xl border border-slate-200 bg-white px-5 py-4">{inner}</div>
+        <div className="min-w-0 px-4 py-4 sm:px-5">{inner}</div>
     );
 }
 
 function Chevron() {
     return (
-        <svg className="ml-auto h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+        <svg className="ml-auto h-4 w-4 shrink-0 text-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
             <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
     );

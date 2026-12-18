@@ -154,12 +154,12 @@ export default function BusinessList() {
             <Card>
                 <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
                     <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-700">
                             <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg>
                         </span>
                         <div>
-                            <p className="text-sm font-bold text-slate-900">Google connected</p>
-                            <p className="text-xs text-slate-500">{status?.email || "Business Profile account"}</p>
+                            <p className="text-sm font-bold text-ink">Google connected</p>
+                            <p className="text-xs text-muted">{status?.email || "Business Profile account"}</p>
                         </div>
                     </div>
                     {status?.isAdmin !== false && <div className="flex flex-wrap items-center gap-2">
@@ -197,27 +197,27 @@ export default function BusinessList() {
                     />
                 </div>
                 {visible.length === 0 ? (
-                    <p className="px-5 pb-8 text-center text-sm text-slate-500">
+                    <p className="px-5 pb-8 text-center text-sm text-muted">
                         {status?.isAdmin === false ? "No businesses are assigned to you yet. Ask your account manager." : <>No businesses are selected. <a href="/reviews/select" className="font-semibold underline">Choose which to show.</a></>}
                     </p>
                 ) : shown.length === 0 ? (
-                    <p className="px-5 pb-8 text-center text-sm text-slate-500">Nothing matches that search.</p>
+                    <p className="px-5 pb-8 text-center text-sm text-muted">Nothing matches that search.</p>
                 ) : (
-                    <ul className="divide-y divide-slate-100 border-t border-slate-100">
+                    <ul className="divide-y divide-line border-t border-line">
                         {shown.map((loc) => (
                             <li key={loc.name}>
-                                <a href={`/business/${locationId(loc)}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50">
+                                <a href={`/business/${locationId(loc)}`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-rail">
                                     <span className="min-w-0">
-                                        <span className="block truncate text-sm font-semibold text-slate-900">{loc.title}</span>
-                                        <span className="block truncate text-xs text-slate-500">{loc.address || "No address"}</span>
+                                        <span className="block truncate text-sm font-semibold text-ink">{loc.title}</span>
+                                        <span className="block truncate text-xs text-muted">{loc.address || "No address"}</span>
                                     </span>
                                     <span className="flex shrink-0 items-center gap-3">
                                         {loc.autoReply?.enabled ? (
-                                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">Auto-reply on</span>
+                                            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">Auto-reply on</span>
                                         ) : (
-                                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">Manual replies</span>
+                                            <span className="rounded-full bg-seg px-2.5 py-0.5 text-[11px] font-semibold text-muted">Manual replies</span>
                                         )}
-                                        <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                        <svg className="h-4 w-4 text-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                                     </span>
                                 </a>
                             </li>

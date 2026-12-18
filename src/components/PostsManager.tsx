@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import type { GbpLocation } from "./BusinessList";
-import { Card, CardHeader, ConfirmButton, Notice, Spinner, btn, input, label } from "./ui";
+import { Card, CardHeader, ConfirmButton, Notice, Spinner, btn, card, input, label } from "./ui";
 
 interface PostSettings {
     location_name: string;
@@ -366,16 +366,16 @@ export default function PostsManager({
             {settings && selected && (
                 <>
                     {/* Settings */}
-                    <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-8">
+                    <div className={`${card} relative p-5 sm:p-7`}>
                         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h4 className="text-lg font-bold text-slate-900">{selected.title}</h4>
-                                <p className="mt-1 text-sm text-slate-500">
+                                <h4 className="text-[17px] font-semibold text-ink">{selected.title}</h4>
+                                <p className="mt-1 text-sm text-muted">
                                     Posts are written from the business notes on the Auto-reply page.
                                 </p>
                             </div>
                             <label className="flex cursor-pointer items-center gap-3">
-                                <span className="text-sm font-bold text-slate-700">Switched on</span>
+                                <span className="text-sm font-bold text-body">Switched on</span>
                                 <input
                                     type="checkbox"
                                     checked={settings.enabled}
@@ -387,11 +387,11 @@ export default function PostsManager({
 
                         <div className="grid gap-5 sm:grid-cols-2">
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">How often</label>
+                                <label className={label}>How often</label>
                                 <select
                                     value={settings.frequency_days}
                                     onChange={(e) => setSettings({ ...settings, frequency_days: Number(e.target.value) })}
-                                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:border-primary focus:bg-white focus:outline-none"
+                                    className={input}
                                 >
                                     <option value={3}>Every 3 days</option>
                                     <option value={7}>Weekly</option>
@@ -401,11 +401,11 @@ export default function PostsManager({
                             </div>
 
                             <div>
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">Button</label>
+                                <label className={label}>Button</label>
                                 <select
                                     value={settings.cta_type}
                                     onChange={(e) => setSettings({ ...settings, cta_type: e.target.value })}
-                                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:border-primary focus:bg-white focus:outline-none"
+                                    className={input}
                                 >
                                     {CTA_OPTIONS.map((o) => (
                                         <option key={o.value} value={o.value}>
@@ -417,22 +417,22 @@ export default function PostsManager({
 
                             {ctaNeedsUrl(settings.cta_type) && (
                                 <div className="sm:col-span-2">
-                                    <label className="mb-1.5 block text-sm font-semibold text-slate-700">Button link</label>
+                                    <label className={label}>Button link</label>
                                     <input
                                         type="url"
                                         value={settings.cta_url}
                                         onChange={(e) => setSettings({ ...settings, cta_url: e.target.value })}
                                         placeholder="https://..."
-                                        className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:border-primary focus:bg-white focus:outline-none"
+                                        className={input}
                                     />
                                 </div>
                             )}
 
                             <div className="sm:col-span-2">
-                                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
+                                <label className={label}>
                                     Topics to rotate through
                                 </label>
-                                <p className="mb-2 text-xs text-slate-400">
+                                <p className="mb-2 text-xs text-faint">
                                     One per line. Each post takes the next topic in turn. Leave empty and the AI picks
                                     from your knowledge base.
                                 </p>
@@ -443,12 +443,12 @@ export default function PostsManager({
                                         setSettings({ ...settings, topics: e.target.value.split("\n") })
                                     }
                                     placeholder={"Emergency callout\nTyre brands we fit\nAreas we cover"}
-                                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm focus:border-primary focus:bg-white focus:outline-none"
+                                    className={input}
                                 />
                             </div>
 
                             <div className="sm:col-span-2">
-                                <label className="flex cursor-pointer items-start gap-3 rounded-lg border-2 border-slate-100 p-4">
+                                <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-field p-4">
                                     <input
                                         type="checkbox"
                                         checked={settings.auto_publish}
@@ -456,10 +456,10 @@ export default function PostsManager({
                                         className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
                                     />
                                     <span>
-                                        <span className="block text-sm font-bold text-slate-900">
+                                        <span className="block text-sm font-bold text-ink">
                                             Publish automatically for this business
                                         </span>
-                                        <span className="mt-0.5 block text-xs text-slate-500">
+                                        <span className="mt-0.5 block text-xs text-muted">
                                             Off (recommended to start): posts wait here for your approval. On: they go
                                             live on Google as soon as they're written.
                                         </span>
@@ -469,32 +469,32 @@ export default function PostsManager({
                         </div>
 
                         {writing && (
-                            <div className="mt-6 rounded-lg border border-primary/20 bg-primary/5 px-5 py-4" role="status">
-                                <div className="flex items-center justify-between text-sm font-semibold text-slate-800">
+                            <div className="mt-6 rounded-2xl border border-primary/20 bg-primary/5 px-5 py-4" role="status">
+                                <div className="flex items-center justify-between text-sm font-semibold text-ink">
                                     <span>{writing.stage}&hellip;</span>
-                                    <span className="text-xs text-slate-500">{writing.percent}%</span>
+                                    <span className="text-xs text-muted">{writing.percent}%</span>
                                 </div>
                                 <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white">
                                     <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${writing.percent}%` }} />
                                 </div>
-                                <p className="mt-2 text-xs text-slate-500">
+                                <p className="mt-2 text-xs text-muted">
                                     First the text, then a matching picture. About 10 to 30 seconds.
                                 </p>
                             </div>
                         )}
 
-                        <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-5">
+                        <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-5">
                             <button
                                 onClick={generateNow}
                                 disabled={busy === "generate"}
-                                className="rounded-xl border border-primary/30 bg-primary/5 px-5 py-3 text-sm font-bold text-primary transition-all hover:bg-primary/10 disabled:opacity-50"
+                                className={btn.secondary}
                             >
                                 {busy === "generate" ? "Writing" : "Write a post now"}
                             </button>
                             <button
                                 onClick={saveSettings}
                                 disabled={busy === "settings"}
-                                className="rounded-xl bg-primary px-8 py-3 text-sm font-bold text-white transition-all hover:bg-primary-hover disabled:opacity-50"
+                                className={btn.primary}
                             >
                                 {busy === "settings" ? "Saving" : "Save settings"}
                             </button>
@@ -516,14 +516,14 @@ export default function PostsManager({
                             );
                             if (files.length) uploadImages(files);
                         }}
-                        className={`rounded-xl border bg-white p-6 transition-colors ${
-                            dragging ? "border-primary bg-primary/5" : "border-slate-200"
+                        className={`rounded-card border bg-card p-5 shadow-card transition-colors sm:p-6 ${
+                            dragging ? "border-primary bg-primary/5" : "border-edge"
                         }`}
                     >
                         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <h4 className="text-lg font-bold text-slate-900">Image library</h4>
-                                <p className="text-sm text-slate-500">
+                                <h4 className="text-[17px] font-semibold text-ink">Image library</h4>
+                                <p className="text-sm text-muted">
                                     Select or drag in several at once. Posts use the least recently used image, so a few photos keep things varied.
                                 </p>
                             </div>
@@ -542,7 +542,7 @@ export default function PostsManager({
                                 <button
                                     onClick={() => fileRef.current?.click()}
                                     disabled={busy === "upload" || !imagesConfigured}
-                                    className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition-all hover:bg-slate-50 disabled:opacity-50"
+                                    className={btn.secondary}
                                 >
                                     {uploadProgress
                                         ? `Uploading ${uploadProgress.done + 1} of ${uploadProgress.total}...`
@@ -552,41 +552,41 @@ export default function PostsManager({
                         </div>
 
                         {imageError && (
-                            <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                            <div className="mb-4 rounded-2xl border border-amber-600/25 bg-amber-500/[0.18] px-4 py-3 text-sm text-amber-950">
                                 {imageError}
                             </div>
                         )}
 
                         {uploadProgress && (
                             <div className="mb-4">
-                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                                <div className="h-1.5 w-full overflow-hidden rounded-full bg-seg">
                                     <div
                                         className="h-full rounded-full bg-primary transition-all"
                                         style={{ width: `${Math.round((uploadProgress.done / uploadProgress.total) * 100)}%` }}
                                     />
                                 </div>
-                                <p className="mt-1.5 text-xs text-slate-400">
+                                <p className="mt-1.5 text-xs text-faint">
                                     Uploading {uploadProgress.done + 1} of {uploadProgress.total}&hellip;
                                 </p>
                             </div>
                         )}
 
                         {images.length === 0 ? (
-                            <p className="py-8 text-center text-sm text-slate-400">
+                            <p className="py-8 text-center text-sm text-faint">
                                 No images yet — drag photos here or use Upload images. Posts work without one, but
                                 perform better with a photo.
                             </p>
                         ) : (
                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                                 {images.map((img) => (
-                                    <div key={img.id} className="group relative overflow-hidden rounded-lg border border-slate-200">
+                                    <div key={img.id} className="group relative overflow-hidden rounded-xl border border-line">
                                         <img src={img.url} alt={img.filename} className="aspect-square w-full object-cover" />
                                         <button
                                             onClick={() => (confirmingImage === img.id ? deleteImage(img.id) : setConfirmingImage(img.id))}
                                             onBlur={() => setConfirmingImage(null)}
                                             title={confirmingImage === img.id ? "Press again to delete" : "Delete image"}
                                             aria-label={confirmingImage === img.id ? "Press again to delete this image" : "Delete image"}
-                                            className={`absolute right-1.5 top-1.5 flex h-7 items-center justify-center rounded-md px-1.5 text-xs font-semibold transition-opacity ${confirmingImage === img.id ? "w-auto bg-red-600 text-white opacity-100" : "w-7 bg-white/90 text-slate-500 opacity-0 hover:text-red-600 group-hover:opacity-100 focus:opacity-100"}`}
+                                            className={`absolute right-1 top-1 flex h-9 items-center justify-center rounded-full px-2 text-xs font-semibold shadow-ctl transition-opacity ${confirmingImage === img.id ? "w-auto bg-red-600 text-white opacity-100" : "w-9 bg-white/90 text-body opacity-0 hover:text-red-600 group-hover:opacity-100 focus:opacity-100"}`}
                                         >
                                             {confirmingImage === img.id ? "Delete?" : null}
                                             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -604,16 +604,16 @@ export default function PostsManager({
             {/* Drafts awaiting approval */}
             {drafts.length > 0 && (
                 <div className="space-y-4">
-                    <h4 className="text-lg font-bold text-slate-900">
-                        Waiting for approval <span className="text-slate-400">({drafts.length})</span>
+                    <h4 className="text-[17px] font-semibold text-ink">
+                        Waiting for approval <span className="text-faint">({drafts.length})</span>
                     </h4>
                     {drafts.map((p) => {
                         const isEditing = editing[p.id] !== undefined;
                         return (
-                        <div key={p.id} id={`post-${p.id}`} className="rounded-xl border border-slate-200 bg-white p-6 scroll-mt-6">
+                        <div key={p.id} id={`post-${p.id}`} className={`${card} scroll-mt-24 p-5 sm:p-6`}>
                             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                                <span className="text-sm font-bold text-slate-900">{p.location_title}</span>
-                                <span className="text-xs text-slate-400">
+                                <span className="text-sm font-bold text-ink">{p.location_title}</span>
+                                <span className="text-xs text-faint">
                                     Written {new Date(p.created_at).toLocaleString()}
                                 </span>
                             </div>
@@ -625,10 +625,10 @@ export default function PostsManager({
                                         <img
                                             src={p.image_url}
                                             alt=""
-                                            className="aspect-[4/3] w-full rounded-lg border border-slate-200 object-cover"
+                                            className="aspect-[4/3] w-full rounded-xl border border-line object-cover"
                                         />
                                     ) : (
-                                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-lg border border-dashed border-slate-300 bg-slate-50 text-xs text-slate-400">
+                                        <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl border border-dashed border-line-strong bg-rail text-xs text-muted">
                                             No picture
                                         </div>
                                     )}
@@ -637,7 +637,7 @@ export default function PostsManager({
                                             <button
                                                 onClick={() => generateImage(p)}
                                                 disabled={busy === `genimg:${p.id}`}
-                                                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                                                className={btn.small}
                                             >
                                                 {busy === `genimg:${p.id}` ? "Making" : p.image_url ? "New picture" : "Make a picture"}
                                             </button>
@@ -645,7 +645,7 @@ export default function PostsManager({
                                         {images.length > 0 && (
                                             <button
                                                 onClick={() => setPicking(picking === p.id ? null : p.id)}
-                                                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                                className={btn.small}
                                             >
                                                 {picking === p.id ? "Close" : "Choose from library"}
                                             </button>
@@ -654,7 +654,7 @@ export default function PostsManager({
                                             <button
                                                 onClick={() => attachImage(p, null)}
                                                 disabled={busy === `img:${p.id}`}
-                                                className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-400 hover:bg-slate-100"
+                                                className={btn.smallGhost}
                                             >
                                                 Remove
                                             </button>
@@ -667,7 +667,7 @@ export default function PostsManager({
                                                     key={img.id}
                                                     onClick={() => { attachImage(p, img.url); setPicking(null); }}
                                                     title={img.filename}
-                                                    className={`overflow-hidden rounded-lg border-2 ${p.image_url === img.url ? "border-primary" : "border-transparent hover:border-slate-300"}`}
+                                                    className={`overflow-hidden rounded-lg border-2 ${p.image_url === img.url ? "border-primary" : "border-transparent hover:border-line-strong"}`}
                                                 >
                                                     <img src={img.url} alt={img.filename} className="aspect-square w-full object-cover" />
                                                 </button>
@@ -684,12 +684,12 @@ export default function PostsManager({
                                             autoFocus
                                             value={editing[p.id]}
                                             onChange={(e) => setEditing({ ...editing, [p.id]: e.target.value })}
-                                            className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none"
+                                            className={input}
                                         />
                                     ) : (
-                                        <p className="whitespace-pre-wrap rounded-lg bg-slate-50/70 px-4 py-3 text-sm leading-relaxed text-slate-900">{p.summary}</p>
+                                        <p className="whitespace-pre-wrap rounded-2xl bg-rail px-4 py-3 text-sm leading-relaxed text-ink">{p.summary}</p>
                                     )}
-                                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                                    <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-faint">
                                         <span>{(editing[p.id] ?? p.summary).length} characters</span>
                                         <span>·</span>
                                         <span>Button: {CTA_OPTIONS.find((c) => c.value === p.cta_type)?.label || p.cta_type}</span>
@@ -700,13 +700,13 @@ export default function PostsManager({
                                                 <button
                                                     onClick={() => saveDraft(p)}
                                                     disabled={busy === `save:${p.id}` || editing[p.id] === p.summary}
-                                                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                                                    className={btn.smallDark}
                                                 >
                                                     {busy === `save:${p.id}` ? "Saving" : "Save text"}
                                                 </button>
                                                 <button
                                                     onClick={() => setEditing((e) => { const n = { ...e }; delete n[p.id]; return n; })}
-                                                    className="rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-500 hover:bg-slate-100"
+                                                    className={btn.smallGhost}
                                                 >
                                                     Cancel
                                                 </button>
@@ -714,7 +714,7 @@ export default function PostsManager({
                                         ) : (
                                             <button
                                                 onClick={() => setEditing({ ...editing, [p.id]: p.summary })}
-                                                className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                                                className={btn.small}
                                             >
                                                 Change text
                                             </button>
@@ -723,7 +723,7 @@ export default function PostsManager({
                                 </div>
                             </div>
 
-                            <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+                            <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
                                 <ConfirmButton className={btn.primary} confirmLabel="Publish now" onConfirm={() => publish(p.id)} disabled={busy === `publish:${p.id}`}>
                                     {busy === `publish:${p.id}` ? "Publishing" : "Publish to Google"}
                                 </ConfirmButton>
@@ -739,9 +739,9 @@ export default function PostsManager({
 
             {/* History */}
             {history.length > 0 && (
-                <div className="rounded-xl border border-slate-200 bg-white p-6">
-                    <h4 className="text-lg font-bold text-slate-900">Recent posts</h4>
-                    <p className="mb-4 mt-1 text-sm text-slate-500">
+                <div className={`${card} p-5 sm:p-6`}>
+                    <h4 className="text-[17px] font-semibold text-ink">Recent posts</h4>
+                    <p className="mb-4 mt-1 text-sm text-muted">
                         Text and button can be changed after publishing. To change the image, delete the post and
                         publish a new one: Google does not allow swapping it.
                     </p>
@@ -749,13 +749,13 @@ export default function PostsManager({
                         {history.slice(0, 15).map((p) => {
                             const isEditing = editing[p.id] !== undefined;
                             return (
-                                <div key={p.id} className="border-b border-slate-50 pb-4 last:border-0">
+                                <div key={p.id} className="border-b border-line pb-4 last:border-0">
                                     <div className="flex items-start gap-3">
                                         <span
-                                            className={`mt-0.5 shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                                            className={`mt-0.5 shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                                                 p.status === "published"
-                                                    ? "bg-green-100 text-green-700"
-                                                    : "bg-red-100 text-red-700"
+                                                    ? "bg-emerald-500/15 text-emerald-800"
+                                                    : "bg-red-500/[0.12] text-red-700"
                                             }`}
                                         >
                                             {p.status}
@@ -767,13 +767,13 @@ export default function PostsManager({
                                                     rows={4}
                                                     value={editing[p.id]}
                                                     onChange={(e) => setEditing({ ...editing, [p.id]: e.target.value })}
-                                                    className="w-full rounded-lg border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-900 focus:border-primary focus:bg-white focus:outline-none"
+                                                    className={input}
                                                 />
                                             ) : (
-                                                <p className="text-sm text-slate-600">{p.summary}</p>
+                                                <p className="text-sm text-body">{p.summary}</p>
                                             )}
 
-                                            <p className="mt-1 text-xs text-slate-400">
+                                            <p className="mt-1 text-xs text-faint">
                                                 {p.location_title} ·{" "}
                                                 {p.published_at
                                                     ? new Date(p.published_at).toLocaleString()
@@ -785,7 +785,7 @@ export default function PostsManager({
                                                 {p.status === "published" && !isEditing && (
                                                     <button
                                                         onClick={() => setEditing({ ...editing, [p.id]: p.summary })}
-                                                        className="text-xs font-bold text-primary hover:underline"
+                                                        className={btn.link}
                                                     >
                                                         Edit
                                                     </button>
@@ -804,7 +804,7 @@ export default function PostsManager({
                                                                     return next;
                                                                 })
                                                             }
-                                                            className="px-3 py-1.5 text-xs font-semibold text-slate-400 hover:text-slate-600"
+                                                            className={btn.smallGhost}
                                                         >
                                                             Cancel
                                                         </button>
@@ -812,11 +812,11 @@ export default function PostsManager({
                                                 )}
 
                                                 {p.gbp_post_name && !isEditing && (
-                                                    <span className="text-xs text-slate-300">·</span>
+                                                    <span className="text-xs text-faint">·</span>
                                                 )}
 
                                                 {!isEditing && (
-                                                    <ConfirmButton className={`${btn.small} text-red-600`} confirmLabel={p.status === "published" ? "Delete from Google" : "Remove"} onConfirm={() => removePost(p)} disabled={busy === `del:${p.id}`}>
+                                                    <ConfirmButton className={btn.smallDanger} confirmLabel={p.status === "published" ? "Delete from Google" : "Remove"} onConfirm={() => removePost(p)} disabled={busy === `del:${p.id}`}>
                                                         {busy === `del:${p.id}` ? "Deleting" : p.status === "published" ? "Delete from Google" : "Remove"}
                                                     </ConfirmButton>
                                                 )}

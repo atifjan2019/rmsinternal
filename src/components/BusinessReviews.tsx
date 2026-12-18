@@ -156,11 +156,11 @@ export default function BusinessReviews({ locationId, initialView }: { locationI
             {reviewsLoading ? (
                 <Spinner label="Loading reviews" />
             ) : reviews.length === 0 ? (
-                <Card className="px-6 py-14 text-center text-sm text-slate-500">No reviews found for this business.</Card>
+                <Card className="px-6 py-14 text-center text-sm text-muted">No reviews found for this business.</Card>
             ) : (
                 <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="inline-flex rounded-lg border border-slate-200 bg-white p-1" role="tablist" aria-label="Reviews">
+                        <div className="inline-flex max-w-full rounded-full bg-seg p-0.5" role="tablist" aria-label="Reviews">
                             {(["new", "replied"] as const).map((v) => (
                                 <button
                                     key={v}
@@ -168,26 +168,26 @@ export default function BusinessReviews({ locationId, initialView }: { locationI
                                     role="tab"
                                     aria-selected={view === v}
                                     onClick={() => switchView(v)}
-                                    className={`inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold ${view === v ? "bg-slate-900 text-white" : "text-slate-600 hover:text-slate-900"}`}
+                                    className={`inline-flex min-h-9 items-center gap-2 whitespace-nowrap rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150 ${view === v ? "bg-white text-ink shadow-seg" : "text-muted hover:text-ink"}`}
                                 >
                                     {v === "new" ? "Needs a reply" : "Replied"}
-                                    <span className={`rounded-full px-2 py-0.5 text-xs ${view === v ? "bg-white/20 text-white" : "bg-slate-100 text-slate-500"}`}>
+                                    <span className={`rounded-full px-2 py-0.5 text-xs ${view === v ? "bg-primary-soft text-primary-ink" : "bg-seg text-muted"}`}>
                                         {v === "new" ? newReviews.length : replied.length}
                                     </span>
                                 </button>
                             ))}
                         </div>
                         {location.autoReply?.enabled ? (
-                            <span className="text-xs font-semibold text-emerald-700">Auto-reply is on for this business</span>
+                            <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-800">Auto-reply is on for this business</span>
                         ) : (
-                            <a href={`/business/${locationId}/auto-reply`} className="text-xs font-semibold text-slate-600 underline underline-offset-2 hover:text-slate-900">
+                            <a href={`/business/${locationId}/auto-reply`} className="inline-flex min-h-9 items-center text-xs font-semibold text-body underline underline-offset-2 hover:text-ink">
                                 Auto-reply is off. Set it up
                             </a>
                         )}
                     </div>
 
                     {list.length === 0 ? (
-                        <Card className="px-6 py-14 text-center text-sm text-slate-500">
+                        <Card className="px-6 py-14 text-center text-sm text-muted">
                             {view === "new" ? "All caught up: every review has a reply." : "No replied reviews yet."}
                         </Card>
                     ) : (
@@ -202,25 +202,25 @@ export default function BusinessReviews({ locationId, initialView }: { locationI
                                             {review.reviewer?.profilePhotoUrl ? (
                                                 <img src={review.reviewer.profilePhotoUrl} alt="" className="h-10 w-10 rounded-full object-cover" referrerPolicy="no-referrer" />
                                             ) : (
-                                                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-slate-500">{name.charAt(0)}</span>
+                                                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-seg text-sm font-bold text-muted">{name.charAt(0)}</span>
                                             )}
                                             <div className="min-w-0 flex-1">
                                                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                    <span className="text-sm font-bold text-slate-900">{name}</span>
+                                                    <span className="text-sm font-bold text-ink">{name}</span>
                                                     <Stars rating={stars} />
-                                                    <span className="text-xs text-slate-500">{new Date(review.createTime).toLocaleDateString()}</span>
+                                                    <span className="text-xs text-muted">{new Date(review.createTime).toLocaleDateString()}</span>
                                                 </div>
-                                                {review.comment && <p className="mt-2 text-sm leading-relaxed text-slate-700">{review.comment}</p>}
+                                                {review.comment && <p className="mt-2 text-sm leading-relaxed text-body">{review.comment}</p>}
 
                                                 {!open && review.reviewReply && (
-                                                    <div className="mt-4 rounded-lg bg-slate-50 p-4">
+                                                    <div className="mt-4 rounded-2xl bg-rail px-4 py-3">
                                                         <div className="flex items-center justify-between">
-                                                            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Your reply</p>
-                                                            <button type="button" className="text-xs font-semibold text-primary hover:underline" onClick={() => { setReplyingTo(review.name); setReplyText(review.reviewReply!.comment); }}>
+                                                            <p className="text-xs font-bold uppercase tracking-wider text-muted">Your reply</p>
+                                                            <button type="button" className={`${btn.link} -my-2 -mr-2`} onClick={() => { setReplyingTo(review.name); setReplyText(review.reviewReply!.comment); }}>
                                                                 Edit reply
                                                             </button>
                                                         </div>
-                                                        <p className="mt-1.5 text-sm text-slate-700">{review.reviewReply.comment}</p>
+                                                        <p className="mt-1.5 text-sm text-body">{review.reviewReply.comment}</p>
                                                     </div>
                                                 )}
                                                 {open && (
@@ -256,7 +256,7 @@ export default function BusinessReviews({ locationId, initialView }: { locationI
                         <div className="flex flex-wrap items-center justify-between gap-3">
                             <div className="flex items-center gap-2">
                                 <button type="button" className={btn.small} onClick={() => setPage(currentPage - 1)} disabled={currentPage <= 1}>Previous</button>
-                                <span className="text-sm text-slate-600">Page {currentPage} of {totalPages}</span>
+                                <span className="text-sm text-body">Page {currentPage} of {totalPages}</span>
                                 <button type="button" className={btn.small} onClick={() => setPage(currentPage + 1)} disabled={currentPage >= totalPages}>Next</button>
                             </div>
                             {nextPageToken && (

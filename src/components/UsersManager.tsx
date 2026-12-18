@@ -71,28 +71,28 @@ export default function UsersManager() {
 
             <Card>
                 <CardHeader title="Users" description="Admins see everything. Clients only see the businesses and review pages ticked for them." />
-                <ul className="divide-y divide-slate-200">
+                <ul className="divide-y divide-line">
                     {users.map((u) => (
                         <li key={u.id}>
                             <button
                                 type="button"
                                 onClick={() => setOpen(open === u.id ? null : u.id)}
                                 aria-expanded={open === u.id}
-                                className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-slate-50"
+                                className="flex w-full items-center justify-between gap-3 px-5 py-4 text-left hover:bg-rail"
                             >
                                 <span className="min-w-0">
-                                    <span className="block truncate font-semibold text-slate-900">
+                                    <span className="block truncate font-semibold text-ink">
                                         {u.username}
-                                        {u.id === meId && <span className="ml-2 text-xs font-medium text-slate-400">you</span>}
+                                        {u.id === meId && <span className="ml-2 text-xs font-medium text-faint">you</span>}
                                     </span>
-                                    <span className="mt-0.5 block text-sm text-slate-500">
+                                    <span className="mt-0.5 block text-sm text-muted">
                                         {u.role === "admin"
                                             ? "Admin, sees everything"
                                             : `Client, ${u.locations.length} ${u.locations.length === 1 ? "business" : "businesses"}, ${u.links.length} review ${u.links.length === 1 ? "page" : "pages"}`}
                                         {!u.active && <span className="font-semibold text-red-600">, switched off</span>}
                                     </span>
                                 </span>
-                                <svg className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${open === u.id ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+                                <svg className={`h-4 w-4 shrink-0 text-faint transition-transform ${open === u.id ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true">
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 9l6 6 6-6" />
                                 </svg>
                             </button>
@@ -237,7 +237,7 @@ function UserEditor({
     };
 
     return (
-        <div className="space-y-6 border-t border-slate-100 bg-slate-50/60 px-5 py-5">
+        <div className="space-y-6 border-t border-line bg-rail px-5 py-5">
             <div className="grid gap-4 sm:grid-cols-3">
                 <div>
                     <label htmlFor={`role-${user.id}`} className={label}>Role</label>
@@ -250,7 +250,7 @@ function UserEditor({
                     <label htmlFor={`pw-${user.id}`} className={label}>New password</label>
                     <input id={`pw-${user.id}`} className={input} type="text" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave empty to keep" autoComplete="new-password" />
                 </div>
-                <label className="flex items-center gap-3 self-end rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700">
+                <label className="flex items-center gap-3 self-end rounded-xl border border-line bg-field shadow-ctl px-3.5 py-2.5 text-sm font-semibold text-ink">
                     <input type="checkbox" className="h-4 w-4" checked={active} disabled={isMe} onChange={(e) => setActive(e.target.checked)} />
                     Can sign in
                 </label>
@@ -279,7 +279,7 @@ function UserEditor({
                     />
                 </div>
             ) : (
-                <p className="text-sm text-slate-500">Admins see every business and review page, and can change settings and users.</p>
+                <p className="text-sm text-muted">Admins see every business and review page, and can change settings and users.</p>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -325,27 +325,27 @@ function Picker({
     const shown = items.filter((i) => `${i.label} ${i.sub || ""}`.toLowerCase().includes(q.trim().toLowerCase()));
 
     return (
-        <div className="min-w-0 rounded-lg border border-slate-200 bg-white">
-            <div className="border-b border-slate-200 px-4 py-3">
-                <p className="font-semibold text-slate-900">
-                    {title} <span className="font-normal text-slate-500">({picked.size} ticked)</span>
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-edge bg-card shadow-card">
+            <div className="border-b border-line px-4 py-3">
+                <p className="font-semibold text-ink">
+                    {title} <span className="font-normal text-muted">({picked.size} ticked)</span>
                 </p>
-                <p className="text-sm text-slate-500">{hint}</p>
+                <p className="text-sm text-muted">{hint}</p>
                 {items.length > 8 && (
                     <input className={`${input} mt-3`} placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label={`Search ${title}`} />
                 )}
             </div>
             {items.length === 0 ? (
-                <p className="px-4 py-6 text-sm text-slate-500">{empty}</p>
+                <p className="px-4 py-6 text-sm text-muted">{empty}</p>
             ) : (
-                <ul className="max-h-80 divide-y divide-slate-100 overflow-y-auto">
+                <ul className="max-h-80 divide-y divide-line overflow-y-auto">
                     {shown.map((i) => (
                         <li key={i.value}>
-                            <label className="flex cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-slate-50">
+                            <label className="flex cursor-pointer items-start gap-3 px-4 py-2.5 hover:bg-rail">
                                 <input type="checkbox" className="mt-0.5 h-4 w-4 shrink-0" checked={picked.has(i.value)} onChange={() => onToggle(i.value)} />
                                 <span className="min-w-0">
-                                    <span className="block truncate text-sm font-medium text-slate-900">{i.label}</span>
-                                    {i.sub && <span className="block truncate text-xs text-slate-500">{i.sub}</span>}
+                                    <span className="block truncate text-sm font-medium text-ink">{i.label}</span>
+                                    {i.sub && <span className="block truncate text-xs text-muted">{i.sub}</span>}
                                 </span>
                             </label>
                         </li>

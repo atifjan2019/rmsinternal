@@ -18,8 +18,8 @@ export default function BusinessHeader({
     return (
         <div className="space-y-4">
             <div>
-                <h2 className="text-2xl font-bold text-slate-900">{location.title}</h2>
-                <p className="mt-1 text-sm text-slate-500">
+                <h2 className="text-[22px] font-bold leading-tight text-ink sm:text-2xl">{location.title}</h2>
+                <p className="mt-1 text-sm text-muted">
                     {[location.address, meta].filter(Boolean).join(" · ")}
                 </p>
             </div>

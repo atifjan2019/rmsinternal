@@ -96,10 +96,10 @@ async function api(method: "PUT" | "POST", body: Record<string, string>) {
 }
 
 function StatusPill({ check, configured }: { check: Check; configured: boolean }) {
-    if (!configured) return <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">Not connected</span>;
+    if (!configured) return <span className="rounded-full bg-seg px-2.5 py-1 text-xs font-semibold text-muted">Not connected</span>;
     if (check.state === "ok") {
         return (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-800">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
                 Connected
             </span>
@@ -107,14 +107,14 @@ function StatusPill({ check, configured }: { check: Check; configured: boolean }
     }
     if (check.state === "bad") {
         return (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/[0.12] px-2.5 py-1 text-xs font-semibold text-red-700">
                 <span className="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true" />
                 Not working
             </span>
         );
     }
     return (
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-500">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-seg px-2.5 py-1 text-xs font-semibold text-muted">
             <svg className="h-3 w-3 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
@@ -237,7 +237,7 @@ function ConnectionCard({
                     <>
                         <StatusPill check={check} configured={data.configured} />
                         {inUse ? (
-                            <span className="rounded-full bg-slate-900 px-2.5 py-1 text-xs font-bold text-white">In use</span>
+                            <span className="rounded-full bg-ink px-2.5 py-1 text-xs font-semibold text-white">In use</span>
                         ) : (
                             <button type="button" onClick={activate} disabled={!!busy || !data.configured} className={btn.small} title={data.configured ? "" : "Add a key first"}>
                                 {busy === "activating" ? "Switching" : spec.activate.label}
@@ -253,7 +253,7 @@ function ConnectionCard({
                         return (
                             <div key={f.key} className={f.key.endsWith("_URL") ? "sm:col-span-2" : ""}>
                                 <label htmlFor={`${spec.id}-${f.key}`} className={label}>
-                                    {f.label} {f.optional && <span className="font-normal text-slate-400">(optional)</span>}
+                                    {f.label} {f.optional && <span className="font-normal text-faint">(optional)</span>}
                                 </label>
                                 <input
                                     id={`${spec.id}-${f.key}`}
@@ -266,17 +266,17 @@ function ConnectionCard({
                                     placeholder={f.secret && cur?.set ? `Leave blank to keep ${cur.value}` : f.placeholder || ""}
                                     className={input}
                                 />
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-muted">
                                     {f.hint}{" "}
                                     {cur && (
-                                        <span className="text-slate-600">
+                                        <span className="text-body">
                                             Now: {cur.set ? cur.value : "not set"}
                                             {cur.set ? ` (${SOURCE_LABEL[cur.source]})` : ""}.
                                         </span>
                                     )}
                                 </p>
                                 {f.secret && cur?.source === "saved" && (
-                                    <label className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-600">
+                                    <label className="mt-1 flex items-center gap-1.5 text-xs font-medium text-body">
                                         <input type="checkbox" checked={!!clearing[f.key]} onChange={(e) => setClearing((c) => ({ ...c, [f.key]: e.target.checked }))} />
                                         Remove the saved key
                                     </label>
@@ -295,10 +295,10 @@ function ConnectionCard({
                         <Notice tone={notice.tone} onClose={() => setNotice(null)}>{notice.text}</Notice>
                     </div>
                 )}
-                <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-5 py-4">
+                <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-4">
                     <button type="submit" disabled={!!busy} className={btn.primary}>{busy === "saving" ? "Saving" : "Save"}</button>
                     <button type="button" onClick={test} disabled={!!busy} className={btn.secondary}>{busy === "testing" ? "Testing" : "Test"}</button>
-                    <span className="text-xs text-slate-400">Test uses what is typed above, or the saved values where blank. It saves nothing.</span>
+                    <span className="text-xs text-muted">Test uses what is typed above, or the saved values where blank. It saves nothing.</span>
                 </div>
             </form>
         </Card>
@@ -331,18 +331,18 @@ function LimitsCard({ data, onChange }: { data: Current["limits"]; onChange: (ne
             <form onSubmit={save} className="px-5 py-5">
                 <div className="mb-5">
                     <div className="flex items-center justify-between text-sm">
-                        <span className="font-semibold text-slate-700">Today</span>
-                        <span className="text-slate-600">{data.usage.today} of {data.usage.limit} pictures</span>
+                        <span className="font-semibold text-body">Today</span>
+                        <span className="text-body">{data.usage.today} of {data.usage.limit} pictures</span>
                     </div>
-                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-seg">
                         <div className={`h-full rounded-full ${pct >= 90 ? "bg-red-500" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} />
                     </div>
-                    <p className="mt-1.5 text-xs text-slate-500">Resets at midnight UTC.</p>
+                    <p className="mt-1.5 text-xs text-muted">Resets at midnight UTC.</p>
                 </div>
                 <div className="sm:w-1/2">
                     <label htmlFor="IMAGE_DAILY_LIMIT" className={label}>Pictures per day</label>
                     <input id="IMAGE_DAILY_LIMIT" type="text" inputMode="numeric" value={value} onChange={(e) => setValue(e.target.value)} placeholder="100" className={input} />
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-muted">
                         Cloudflare's free 10,000 neurons a day cover about 170 pictures, so 100 leaves plenty spare. Leave blank for 100. Now: {data.IMAGE_DAILY_LIMIT.value} ({SOURCE_LABEL[data.IMAGE_DAILY_LIMIT.source]}).
                     </p>
                 </div>
@@ -378,8 +378,8 @@ export default function Settings() {
         <div className="mx-auto max-w-4xl space-y-10">
             <section className="space-y-4">
                 <div>
-                    <h2 className="text-lg font-bold text-slate-900">Writing replies and posts</h2>
-                    <p className="mt-0.5 text-sm text-slate-500">Two separate connections. The one marked In use writes every review reply and post.</p>
+                    <h2 className="text-lg font-semibold text-ink">Writing replies and posts</h2>
+                    <p className="mt-0.5 text-sm text-muted">Two separate connections. The one marked In use writes every review reply and post.</p>
                 </div>
                 {!textReady && <Notice tone="warn">No text AI is connected yet, so replies and posts cannot be written. Add a key below.</Notice>}
                 {text.map((c) => (
@@ -389,8 +389,8 @@ export default function Settings() {
 
             <section className="space-y-4">
                 <div>
-                    <h2 className="text-lg font-bold text-slate-900">Pictures for posts</h2>
-                    <p className="mt-0.5 text-sm text-slate-500">Each post gets a picture drawn to match its text, by the service marked In use.</p>
+                    <h2 className="text-lg font-semibold text-ink">Pictures for posts</h2>
+                    <p className="mt-0.5 text-sm text-muted">Each post gets a picture drawn to match its text, by the service marked In use.</p>
                 </div>
                 {!current.limits.picturesReady && <Notice tone="warn">No picture service is connected, so posts go out without a picture unless one is uploaded.</Notice>}
                 {pictures.map((c) => (
