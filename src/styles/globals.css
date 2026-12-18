@@ -25,3 +25,182 @@
 ::selection {
     @apply bg-primary/15 text-slate-900;
 }
+
+/*
+ * The admin's glass look: soft tinted page, frosted sidebar and top bar, see-through cards.
+ * The same language as Webspires Hub's design kit and MTF.
+ *
+ * Everything below only applies under <html class="glass">, which Layout.astro sets for the
+ * admin shell and the login page. The public review pages never get that class, so they keep
+ * the rules above exactly as they were.
+ */
+:root {
+    --g-line: rgb(60 60 67 / 0.12);
+    --g-line-strong: rgb(60 60 67 / 0.2);
+    --g-rail: rgb(120 120 128 / 0.08);
+    --g-seg: rgb(120 120 128 / 0.12);
+    --g-page: #eef1f6;
+    /* Cards sit on the soft page colours and need no blur; bars, menus and the drawer have
+       content moving under them and do. */
+    --g-card: rgb(255 255 255 / 0.74);
+    --g-field: rgb(255 255 255 / 0.82);
+    --g-edge: rgb(255 255 255 / 0.8);
+    --g-glass: rgb(255 255 255 / 0.62);
+    --g-glass-thick: rgb(252 252 254 / 0.84);
+    --g-blur: blur(28px) saturate(180%);
+    --g-shine: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 0.5px rgb(255 255 255 / 0.5);
+    --g-shadow-bar: 0 1px 2px rgb(30 34 60 / 0.05), 0 12px 32px -10px rgb(30 34 60 / 0.18);
+}
+
+/* Less see-through for people who ask for it, and for browsers that cannot blur. */
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --g-card: #fff;
+        --g-field: #fff;
+        --g-glass: #fdfdfe;
+        --g-glass-thick: #fff;
+        --g-blur: none;
+    }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :root {
+        --g-glass: rgb(250 251 253 / 0.97);
+        --g-glass-thick: rgb(253 253 254 / 0.98);
+    }
+}
+
+html.glass {
+    background-color: var(--g-page);
+    -webkit-tap-highlight-color: transparent;
+}
+
+html.glass body {
+    background: transparent;
+    color: #15181d;
+    letter-spacing: -0.003em;
+}
+
+/* The soft colours behind the glass. Its own fixed layer, so scrolling does not draw it again.
+   The page colour is on <html>, so this sits above it and under everything else. */
+html.glass body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    height: 100vh;
+    height: 100lvh;
+    z-index: -1;
+    background:
+        radial-gradient(58% 52% at 4% -6%, rgb(238 49 79 / 0.13), transparent 72%),
+        radial-gradient(50% 46% at 102% 6%, rgb(116 176 255 / 0.3), transparent 72%),
+        radial-gradient(62% 54% at 74% 108%, rgb(186 160 255 / 0.24), transparent 72%),
+        radial-gradient(46% 42% at 12% 104%, rgb(140 220 226 / 0.22), transparent 72%);
+    pointer-events: none;
+}
+
+html.glass :is(h1, h2, h3, h4) {
+    font-family: Inter, sans-serif;
+    color: #15181d;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+}
+
+html.glass ::selection {
+    background: rgb(238 49 79 / 0.18);
+    color: #15181d;
+}
+
+html.glass :focus-visible {
+    outline: 2px solid #ee314f;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.glass *,
+    html.glass *::before,
+    html.glass *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+@media print {
+    html.glass {
+        background-color: #fff;
+    }
+
+    html.glass body::before {
+        display: none;
+    }
+}
+
+@layer components {
+    /* Glass for a bar that stays put while the page moves under it (sidebar, top bar). The glass
+       is a layer behind the bar, not the bar itself: an element with backdrop-filter becomes the
+       containing block for position: fixed children, and a menu opened from a blurred element
+       could not blur what is under it. Put it on a positioned element. */
+    .glass-bar {
+        isolation: isolate;
+    }
+
+    .glass-bar::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border: 1px solid var(--g-edge);
+        border-radius: inherit;
+        background: var(--g-glass);
+        box-shadow: var(--g-shadow-bar), var(--g-shine);
+        -webkit-backdrop-filter: var(--g-blur);
+        backdrop-filter: var(--g-blur);
+        pointer-events: none;
+    }
+
+    /* Blurs what scrolls out above the floating top bar, fading away at its lower edge. Goes on
+       the sticky wrapper around the bar; again a layer behind, never the wrapper itself. */
+    .bar-fade::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 40%;
+        z-index: -2;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        -webkit-mask-image: linear-gradient(#000 35%, transparent);
+        mask-image: linear-gradient(#000 35%, transparent);
+        pointer-events: none;
+    }
+
+    /* Glass for things that open over the page: the notifications menu and the phone drawer.
+       These hold text that has to be read over anything, so the glass is thick. Never put a
+       position: fixed child inside one. */
+    .glass-panel {
+        border: 1px solid var(--g-edge);
+        background: var(--g-glass-thick);
+        -webkit-backdrop-filter: var(--g-blur);
+        backdrop-filter: var(--g-blur);
+    }
+
+    /* A row or grid of figures in one glass card, hairlines between the cells. Each cell draws
+       its own right and bottom line and overlaps the next by 1px; the outer ones are clipped. */
+    .stat-grid {
+        overflow: hidden;
+        border: 1px solid var(--g-edge);
+        border-radius: 1.25rem;
+        background: var(--g-card);
+        box-shadow: 0 1px 2px rgb(30 34 60 / 0.04), 0 10px 30px -8px rgb(30 34 60 / 0.1);
+    }
+
+    .stat-grid > * {
+        margin: 0 -1px -1px 0;
+        border-right: 1px solid var(--g-line);
+        border-bottom: 1px solid var(--g-line);
+    }
+}
+
+@keyframes glass-pop {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}

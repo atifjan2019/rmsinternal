@@ -91,12 +91,12 @@ export default function SelectBusinesses() {
                         </>
                     }
                 />
-                <ul className="divide-y divide-slate-100">
+                <ul className="divide-y divide-line">
                     {locations.map((loc) => {
                         const checked = selection.includes(loc.name);
                         return (
                             <li key={loc.name}>
-                                <label className="flex cursor-pointer items-center gap-3 px-5 py-3.5 hover:bg-slate-50">
+                                <label className="flex cursor-pointer items-center gap-3 px-5 py-3.5 hover:bg-rail">
                                     <input
                                         type="checkbox"
                                         checked={checked}
@@ -104,15 +104,15 @@ export default function SelectBusinesses() {
                                         className="h-4 w-4 accent-primary"
                                     />
                                     <span className="min-w-0">
-                                        <span className="block truncate text-sm font-semibold text-slate-900">{loc.title}</span>
-                                        <span className="block truncate text-xs text-slate-500">{loc.address || ""}</span>
+                                        <span className="block truncate text-sm font-semibold text-ink">{loc.title}</span>
+                                        <span className="block truncate text-xs text-muted">{loc.address || ""}</span>
                                     </span>
                                 </label>
                             </li>
                         );
                     })}
                 </ul>
-                <div className="flex justify-end gap-2 border-t border-slate-200 px-5 py-4">
+                <div className="flex justify-end gap-2 border-t border-line px-5 py-4">
                     <a href="/reviews" className={btn.ghost}>Cancel</a>
                     <button type="button" className={btn.primary} onClick={save} disabled={saving}>{saving ? "Saving" : "Save selection"}</button>
                 </div>

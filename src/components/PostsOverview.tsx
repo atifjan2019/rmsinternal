@@ -66,19 +66,19 @@ export default function PostsOverview() {
             {drafts.length > 0 && (
                 <Card>
                     <CardHeader title={`Waiting for approval (${drafts.length})`} description="Written by the AI. Open one to check the text and picture, then publish." />
-                    <ul className="divide-y divide-slate-100">
+                    <ul className="divide-y divide-line">
                         {drafts.map((p) => (
                             <li key={p.id}>
-                                <a href={`/business/${locationId(p.location_name)}/posts#post-${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-slate-50">
+                                <a href={`/business/${locationId(p.location_name)}/posts#post-${p.id}`} className="flex items-center gap-4 px-5 py-4 hover:bg-rail">
                                     {p.image_url ? (
-                                        <img src={p.image_url} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" />
+                                        <img src={p.image_url} alt="" className="h-14 w-20 shrink-0 rounded-lg object-cover" />
                                     ) : (
-                                        <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] text-slate-400">No picture</span>
+                                        <span className="flex h-14 w-20 shrink-0 items-center justify-center rounded-lg bg-seg text-[10px] text-faint">No picture</span>
                                     )}
                                     <span className="min-w-0 flex-1">
-                                        <span className="block text-sm font-semibold text-slate-900">{p.location_title}</span>
-                                        <span className="line-clamp-2 text-sm text-slate-600">{p.summary}</span>
-                                        <span className="mt-0.5 block text-xs text-slate-400">Written {new Date(p.created_at).toLocaleString()}</span>
+                                        <span className="block text-sm font-semibold text-ink">{p.location_title}</span>
+                                        <span className="line-clamp-2 text-sm text-body">{p.summary}</span>
+                                        <span className="mt-0.5 block text-xs text-faint">Written {new Date(p.created_at).toLocaleString()}</span>
                                     </span>
                                     <span className={btn.small}>Review</span>
                                 </a>
@@ -92,33 +92,33 @@ export default function PostsOverview() {
                 <Card>
                     <CardHeader title="Businesses" description="Open one to set up its posts, write one now, or manage its pictures." />
                     {locations.length === 0 ? (
-                        <p className="px-5 py-8 text-center text-sm text-slate-500">
+                        <p className="px-5 py-8 text-center text-sm text-muted">
                             No businesses selected. <a href="/reviews/select" className="font-semibold underline">Choose which to show.</a>
                         </p>
                     ) : (
-                        <ul className="divide-y divide-slate-100">
+                        <ul className="divide-y divide-line">
                             {locations.map((loc) => {
                                 const s = settings.find((x) => x.location_name === loc.name);
                                 const pending = drafts.filter((d) => d.location_name === loc.name).length;
                                 return (
                                     <li key={loc.name}>
-                                        <a href={`/business/${locationId(loc.name)}/posts`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50">
+                                        <a href={`/business/${locationId(loc.name)}/posts`} className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-rail">
                                             <span className="min-w-0">
-                                                <span className="block truncate text-sm font-semibold text-slate-900">{loc.title}</span>
-                                                <span className="block text-xs text-slate-500">
+                                                <span className="block truncate text-sm font-semibold text-ink">{loc.title}</span>
+                                                <span className="block text-xs text-muted">
                                                     {s?.last_generated_at ? `Last post ${new Date(s.last_generated_at).toLocaleDateString()}` : "No posts yet"}
                                                     {pending ? ` · ${pending} waiting for approval` : ""}
                                                 </span>
                                             </span>
                                             <span className="flex shrink-0 items-center gap-3">
                                                 {s?.enabled ? (
-                                                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${s.auto_publish ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                                                    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${s.auto_publish ? "bg-emerald-500/15 text-emerald-800" : "bg-amber-500/[0.18] text-amber-900"}`}>
                                                         {s.auto_publish ? "Publishes automatically" : "Needs approval"}
                                                     </span>
                                                 ) : (
-                                                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-500">Not set up</span>
+                                                    <span className="rounded-full bg-seg px-2.5 py-0.5 text-[11px] font-semibold text-muted">Not set up</span>
                                                 )}
-                                                <svg className="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
+                                                <svg className="h-4 w-4 text-faint" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden="true"><path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" /></svg>
                                             </span>
                                         </a>
                                     </li>

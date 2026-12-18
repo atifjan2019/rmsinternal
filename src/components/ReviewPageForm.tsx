@@ -70,14 +70,14 @@ export default function ReviewPageForm({ id }: { id?: string }) {
                     <div>
                         <label htmlFor="gmbReviewLink" className={label}>Google review link</label>
                         <input id="gmbReviewLink" type="url" required placeholder="https://search.google.com/local/writereview?placeid=..." {...field("gmbReviewLink")} />
-                        <p className="mt-1 text-xs text-slate-500">Where 5-star customers are sent. From your Business Profile: Ask for reviews.</p>
+                        <p className="mt-1 text-xs text-muted">Where 5-star customers are sent. From your Business Profile: Ask for reviews.</p>
                     </div>
                     <div>
-                        <label htmlFor="logoUrl" className={label}>Logo image address <span className="font-normal text-slate-400">(optional)</span></label>
+                        <label htmlFor="logoUrl" className={label}>Logo image address <span className="font-normal text-faint">(optional)</span></label>
                         <input id="logoUrl" type="url" placeholder="https://..." {...field("logoUrl")} />
                     </div>
                     <div>
-                        <label htmlFor="backgroundImageUrl" className={label}>Background image address <span className="font-normal text-slate-400">(optional)</span></label>
+                        <label htmlFor="backgroundImageUrl" className={label}>Background image address <span className="font-normal text-faint">(optional)</span></label>
                         <input id="backgroundImageUrl" type="url" placeholder="https://..." {...field("backgroundImageUrl")} />
                     </div>
                 </div>
