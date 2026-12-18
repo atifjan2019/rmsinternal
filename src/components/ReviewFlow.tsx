@@ -135,7 +135,7 @@ export default function ReviewFlow({ link }: Props) {
                         <button
                             disabled={loading}
                             type="submit"
-                            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-primary transition-colors hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50"
+                            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#FAB005] px-5 text-[15px] font-semibold text-slate-900 shadow-[0_6px_16px_-6px_rgba(250,176,5,0.7)] transition-colors hover:bg-[#e6a200] active:scale-[0.99] disabled:opacity-50"
                         >
                             {loading ? 'Submitting...' : 'Submit Feedback'}
                         </button>
