@@ -71,19 +71,19 @@ export default function ReviewFlow({ link }: Props) {
 
     if (step === 'thanks') {
         return (
-            <div className="animate-slide-up py-4">
+            <div className="py-4">
                 <div className="mb-6 flex justify-center">
-                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-green-50 text-green-500">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
                         <svg className="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                         </svg>
                     </div>
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-2">Thank You!</h2>
-                <p className="text-slate-500">We appreciate your honest feedback. It helps us improve our service.</p>
+                <h2 className="mb-2 text-2xl font-semibold text-ink">Thank You!</h2>
+                <p className="text-muted">We appreciate your honest feedback. It helps us improve our service.</p>
                 <button
                     onClick={() => setStep('rating')}
-                    className="mt-8 text-sm font-semibold text-[#EE314F] hover:text-[#d42a45] transition-colors"
+                    className="mt-6 inline-flex min-h-10 items-center justify-center rounded-full bg-field px-5 text-sm font-semibold text-ink shadow-ctl ring-1 ring-inset ring-line transition-colors hover:bg-white"
                 >
                     Go Back
                 </button>
@@ -93,40 +93,40 @@ export default function ReviewFlow({ link }: Props) {
 
     if (step === 'feedback') {
         return (
-            <div className="animate-slide-up text-left px-2 sm:px-0">
-                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 mb-1.5">How can we improve?</h2>
-                <p className="text-sm text-slate-500 mb-6 font-medium">Please let us know about your experience so we can fix it.</p>
+            <div className="text-left">
+                <h2 className="mb-1.5 text-xl font-semibold text-ink sm:text-2xl">How can we improve?</h2>
+                <p className="mb-6 text-sm text-muted">Please let us know about your experience so we can fix it.</p>
 
                 <form onSubmit={handleFormSubmit} className="space-y-4">
                     <div>
-                        <label className="block text-[10px] sm:text-xs font-bold text-slate-600 uppercase tracking-widest mb-1 ml-1">Your Name</label>
+                        <label className="mb-1.5 block text-[13px] font-semibold text-ink">Your Name</label>
                         <input
                             required
                             type="text"
                             placeholder="John Doe"
-                            className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 text-sm text-slate-900 focus:border-[#FAB005] focus:outline-none transition-all shadow-sm"
+                            className="w-full rounded-xl border-0 bg-field px-4 py-3 text-base text-ink placeholder-faint shadow-ctl outline-none ring-1 ring-inset ring-line-strong transition-shadow duration-150 focus:bg-white focus:shadow-focus focus:ring-primary"
                             value={formData.name}
                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         />
                     </div>
                     <div>
-                        <label className="block text-[10px] sm:text-xs font-bold text-slate-600 uppercase tracking-widest mb-1 ml-1">Your Email</label>
+                        <label className="mb-1.5 block text-[13px] font-semibold text-ink">Your Email</label>
                         <input
                             required
                             type="email"
                             placeholder="john@example.com"
-                            className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 text-sm text-slate-900 focus:border-[#FAB005] focus:outline-none transition-all shadow-sm"
+                            className="w-full rounded-xl border-0 bg-field px-4 py-3 text-base text-ink placeholder-faint shadow-ctl outline-none ring-1 ring-inset ring-line-strong transition-shadow duration-150 focus:bg-white focus:shadow-focus focus:ring-primary"
                             value={formData.email}
                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         />
                     </div>
                     <div>
-                        <label className="block text-[10px] sm:text-xs font-bold text-slate-600 uppercase tracking-widest mb-1 ml-1">Comments</label>
+                        <label className="mb-1.5 block text-[13px] font-semibold text-ink">Comments</label>
                         <textarea
                             required
                             rows={3}
                             placeholder="Tell us what went wrong..."
-                            className="w-full rounded-xl sm:rounded-2xl border border-slate-200 bg-white px-4 py-3 sm:px-5 sm:py-4 text-sm text-slate-900 focus:border-[#FAB005] focus:outline-none transition-all resize-none shadow-sm"
+                            className="w-full rounded-xl border-0 bg-field px-4 py-3 text-base text-ink placeholder-faint shadow-ctl outline-none ring-1 ring-inset ring-line-strong transition-shadow duration-150 focus:bg-white focus:shadow-focus focus:ring-primary resize-none"
                             value={formData.comment}
                             onChange={(e) => setFormData({ ...formData, comment: e.target.value })}
                         />
@@ -135,7 +135,7 @@ export default function ReviewFlow({ link }: Props) {
                         <button
                             disabled={loading}
                             type="submit"
-                            className="w-full rounded-xl sm:rounded-2xl bg-[#FAB005] py-4 sm:py-5 text-sm font-bold text-slate-900 shadow-md hover:bg-[#e6a200] active:scale-[0.98] transition-all disabled:opacity-50"
+                            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-primary px-5 text-[15px] font-semibold text-white shadow-primary transition-colors hover:bg-primary-hover active:scale-[0.99] disabled:opacity-50"
                         >
                             {loading ? 'Submitting...' : 'Submit Feedback'}
                         </button>
@@ -144,7 +144,7 @@ export default function ReviewFlow({ link }: Props) {
 
                 <button
                     onClick={() => setStep('rating')}
-                    className="mt-6 w-full flex items-center justify-center gap-2 text-xs font-bold text-slate-400 hover:text-slate-600 transition-colors uppercase tracking-widest"
+                    className="mt-4 inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-full text-[13px] font-semibold text-muted transition-colors hover:bg-seg hover:text-ink"
                 >
                     <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M15 19l-7-7 7-7" />
@@ -156,8 +156,8 @@ export default function ReviewFlow({ link }: Props) {
     }
 
     return (
-        <div className="animate-slide-up">
-            <p className="mb-8 text-base sm:text-lg text-slate-700 font-medium leading-relaxed max-w-[280px] mx-auto">
+        <div>
+            <p className="mx-auto mb-8 max-w-[280px] text-base leading-relaxed text-body sm:text-[17px]">
                 We value your feedback! Rate your experience with us.
             </p>
 
@@ -167,7 +167,8 @@ export default function ReviewFlow({ link }: Props) {
                     <button
                         key={s}
                         onClick={() => handleRatingClick(s)}
-                        className="group flex flex-col items-center gap-1 focus:outline-none"
+                        aria-label={`${s} star${s === 1 ? "" : "s"}`}
+                        className="group flex flex-col items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                         <div className="relative">
                             <div className="absolute -inset-2 rounded-full bg-[#FAB005]/20 scale-0 group-hover:scale-100 transition-transform duration-300 blur-md"></div>

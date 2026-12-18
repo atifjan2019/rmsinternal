@@ -19,29 +19,21 @@ const hasBackground = !!link.backgroundImageUrl;
 const hasLogo = !!link.logoUrl;
 ---
 
-<Layout title={`Leave a Review for ${link.businessName}`}>
-  <div class="relative flex min-h-svh items-center justify-center overflow-hidden font-sans">
+<Layout title={`Leave a Review for ${link.businessName}`} glass>
+  <div class="relative flex min-h-svh items-center justify-center overflow-hidden px-4 py-8">
     {hasBackground && (
       <>
         <div
           class="absolute inset-0 bg-cover bg-center bg-no-repeat transition-transform duration-1000 hover:scale-105"
           style={`background-image: url('${link.backgroundImageUrl}')`}
         ></div>
-        <div class="absolute inset-0 bg-black/60 backdrop-blur-[4px]"></div>
+        <div class="absolute inset-0 bg-black/45"></div>
       </>
     )}
 
-    {!hasBackground && (
-      <div class="absolute inset-0 bg-gradient-to-br from-white via-slate-50 to-slate-100"></div>
-    )}
-
-    <div class="relative z-10 mx-4 w-full max-w-sm sm:max-w-md animate-slide-up">
+    <div class="relative z-10 w-full max-w-sm sm:max-w-md">
       <div
-        class={`rounded-[2.5rem] p-8 sm:p-12 text-center shadow-[0_32px_64px_-16px_rgba(0,0,0,0.2)] ${
-          hasBackground
-            ? "bg-white/95 backdrop-blur-xl border border-white/20"
-            : "bg-white border border-slate-100"
-        }`}
+        class={`glass-bar relative rounded-[1.75rem] p-7 text-center sm:p-10 ${hasBackground ? "bg-white/55" : ""}`}
       >
         {/* Logo */}
         {hasLogo && (
@@ -51,7 +43,7 @@ const hasLogo = !!link.logoUrl;
               <img
                 src={link.logoUrl}
                 alt={`${link.businessName} logo`}
-                class="relative h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover shadow-2xl ring-4 ring-white transition-transform duration-500 group-hover:scale-105"
+                class="relative h-24 w-24 rounded-[1.5rem] object-cover shadow-card ring-1 ring-edge transition-transform duration-500 group-hover:scale-105 sm:h-28 sm:w-28"
               />
             </div>
           </div>
@@ -60,7 +52,7 @@ const hasLogo = !!link.logoUrl;
         {/* Star Icon Fallback if no logo */}
         {!hasLogo && (
           <div class="mb-8 flex justify-center">
-            <div class="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-3xl bg-[#EE314F]/10 text-[#EE314F] shadow-inner">
+            <div class="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center rounded-[1.5rem] bg-[#EE314F]/10 text-[#EE314F]">
               <svg
                 class="h-10 w-10 sm:h-12 sm:w-12"
                 fill="currentColor"
@@ -73,7 +65,7 @@ const hasLogo = !!link.logoUrl;
         )}
 
         {/* Business Name */}
-        <h1 class="mb-3 text-2xl sm:text-3xl font-bold text-slate-900 leading-tight tracking-tight">
+        <h1 class="mb-3 text-2xl font-semibold leading-tight tracking-tight text-ink sm:text-[1.75rem]">
           {link.businessName}
         </h1>
 
@@ -81,14 +73,14 @@ const hasLogo = !!link.logoUrl;
         <ReviewFlow client:load link={link} />
 
         {/* Footer */}
-        <footer class="mt-8 pt-6 border-t border-slate-100 flex justify-center">
-          <p class="text-[10px] sm:text-xs font-medium text-slate-400">
+        <footer class="mt-8 flex justify-center border-t border-line pt-5">
+          <p class="text-[11px] font-medium text-muted sm:text-xs">
             © {new Date().getFullYear()} Copyright. Developed by 
             <a 
               href={`https://webspires.co.uk?utm_source=${encodeURIComponent(link.businessName.replace(/\s+/g, ''))}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="font-bold text-slate-600 hover:text-[#FAB005] transition-colors"
+              class="font-semibold text-ink transition-colors hover:text-primary-ink"
             >
               webspires
             </a>
