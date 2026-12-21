@@ -1,0 +1,9 @@
+---
+import AppShell from '../layouts/AppShell.astro';
+import RankingsOverview from '../components/RankingsOverview';
+import { pageUser, loginUrl } from '../lib/page';
+if (!(await pageUser(Astro))) return Astro.redirect(loginUrl(Astro));
+---
+<AppShell title="Rank Heatmap" description="Where each business ranks on Google across its area, point by point.">
+  <RankingsOverview client:load />
+</AppShell>

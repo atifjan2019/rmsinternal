@@ -74,3 +74,23 @@ CREATE TABLE IF NOT EXISTS image_usage (
 -- ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1;
 CREATE TABLE IF NOT EXISTS user_links (user_id TEXT NOT NULL, link_id TEXT NOT NULL, PRIMARY KEY (user_id, link_id));
 CREATE TABLE IF NOT EXISTS user_locations (user_id TEXT NOT NULL, location_name TEXT NOT NULL, PRIMARY KEY (user_id, location_name));
+
+-- Rank heatmap: one row per grid scan of where a business ranks on Google for a keyword.
+CREATE TABLE IF NOT EXISTS rank_scans (
+    id TEXT PRIMARY KEY,
+    location_name TEXT NOT NULL,
+    place_id TEXT NOT NULL,
+    keyword TEXT NOT NULL,
+    center_lat REAL NOT NULL,
+    center_lng REAL NOT NULL,
+    radius_m INTEGER NOT NULL,
+    grid INTEGER NOT NULL,
+    points TEXT NOT NULL, -- JSON [{lat,lng,rank}] ; rank 0 = not in the first 20
+    avg_rank REAL,
+    top3 INTEGER,
+    found INTEGER,
+    total INTEGER,
+    created_by TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rank_scans_loc ON rank_scans (location_name, created_at);

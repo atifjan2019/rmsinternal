@@ -2,7 +2,7 @@ import React from "react";
 import { LinkTabs } from "./ui";
 import type { GbpLocation } from "./BusinessList";
 
-/** The business's name and address, and the links to its three screens. */
+/** The business's name and address, and the links to its screens. */
 export default function BusinessHeader({
     location,
     locationId,
@@ -11,7 +11,7 @@ export default function BusinessHeader({
 }: {
     location: GbpLocation;
     locationId: string;
-    current: "reviews" | "auto-reply" | "posts";
+    current: "reviews" | "auto-reply" | "posts" | "rankings";
     meta?: string;
 }) {
     const base = `/business/${locationId}`;
@@ -29,6 +29,7 @@ export default function BusinessHeader({
                     { href: base, label: "Reviews" },
                     { href: `${base}/auto-reply`, label: "Auto-reply" },
                     { href: `${base}/posts`, label: "Posts" },
+                    { href: `${base}/rankings`, label: "Rankings" },
                 ]}
             />
         </div>

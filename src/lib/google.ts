@@ -270,6 +270,23 @@ export async function replyToReview(reviewName: string, comment: string) {
     });
 }
 
+// ---------- Place identity (for the rank heatmap) ----------
+
+/** The Google Maps place behind a business: its place id and, when it has a pin, where it is. */
+export async function getLocationPlace(
+    locationName: string
+): Promise<{ placeId: string | null; lat: number | null; lng: number | null }> {
+    const lid = locationName.split("/locations/")[1];
+    const data = await gbpFetch(
+        `https://mybusinessbusinessinformation.googleapis.com/v1/locations/${lid}?readMask=metadata,latlng`
+    );
+    return {
+        placeId: data.metadata?.placeId || null,
+        lat: typeof data.latlng?.latitude === "number" ? data.latlng.latitude : null,
+        lng: typeof data.latlng?.longitude === "number" ? data.latlng.longitude : null,
+    };
+}
+
 // ---------- Location cache (D1) ----------
 
 const LOCATIONS_CACHE_KEY = "gbp_locations";
