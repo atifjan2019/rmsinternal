@@ -9,6 +9,7 @@ import {
     latestScans,
     listScans,
     rankConfigured,
+    rankUsage,
     runScan,
     viewScan,
 } from "../../lib/rank";
@@ -33,8 +34,10 @@ export const GET: APIRoute = async ({ request, url }) => {
         }
 
         if (url.searchParams.get("overview")) {
-            const latest = (await latestScans()).filter((s) => me.canLocation(s.location_name));
-            return json({ configured: rankConfigured(), latest });
+            // The allowance is the whole app's, so only admins see it.
+            const [all, usage] = await Promise.all([latestScans(), me.isAdmin ? rankUsage() : Promise.resolve(null)]);
+            const latest = all.filter((s) => me.canLocation(s.location_name));
+            return json({ configured: rankConfigured(), latest, usage });
         }
 
         const location = url.searchParams.get("location");
@@ -87,7 +90,7 @@ export const POST: APIRoute = async ({ request }) => {
         });
         // Read it back so the reply carries the competitors' names, as any later opening of it does.
         const saved = await getScan(scan.id);
-        return json({ scan: saved ? await viewScan(saved) : { ...scan, competitors: [] } });
+        return json({ scan: saved ? await viewScan(saved) : { ...scan, competitors: [], namesLimited: false } });
     } catch (err: any) {
         return json({ error: err.message }, 500);
     }

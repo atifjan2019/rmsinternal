@@ -114,3 +114,6 @@ CREATE TABLE IF NOT EXISTS rank_schedules (
     last_error TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_rank_schedules_loc ON rank_schedules (location_name);
+
+-- Paid Google lookups (business names) counted per month, so the app stops before Google's free allowance.
+CREATE TABLE IF NOT EXISTS places_usage (month TEXT PRIMARY KEY, name_lookups INTEGER NOT NULL DEFAULT 0);

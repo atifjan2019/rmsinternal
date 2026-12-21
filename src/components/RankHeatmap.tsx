@@ -57,6 +57,7 @@ interface ScanSummary {
 interface Scan extends ScanSummary {
     points: Point[];
     competitors?: Competitor[];
+    namesLimited?: boolean;
 }
 
 const escapeHtml = (text: string) =>
@@ -539,6 +540,11 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
                         title="Who ranks here"
                         description="The businesses that rank best across this grid for the keyword. Click a dot on the map to see the top three at that point."
                     />
+                    {shown.namesLimited && (
+                        <p className="border-b border-line bg-amber-500/[0.12] px-4 py-2.5 text-[13px] font-medium text-amber-950 sm:px-5">
+                            Some names are not shown. This month's free name lookups are used up, so new names wait until next month. Ranks are not affected.
+                        </p>
+                    )}
                     {shown.competitors && shown.competitors.length > 0 ? (
                         <div className="overflow-x-auto">
                             <table className="w-full min-w-[460px] text-left text-sm">

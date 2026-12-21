@@ -19,7 +19,9 @@ const POINT_BIAS_METRES = 1000;
 /** Results Google returns per search; a business outside them is "not in the first 20". */
 export const DEPTH = 20;
 /** A guard against a runaway loop, not a budget: scans across the whole app per UTC day. */
-const DAILY_SCAN_LIMIT = 300;
+export const DAILY_SCAN_LIMIT = 300;
+/** Name lookups Google allows each month at no charge, across the whole billing account. */
+export const GOOGLE_FREE_NAME_LOOKUPS = 5000;
 
 export interface RankPoint {
     lat: number;
@@ -70,6 +72,8 @@ export type RankScanSummary = Omit<RankScan, "points">;
 export interface RankScanView extends RankScan {
     points: (RankPoint & { top?: string[] })[];
     competitors: Competitor[];
+    /** True when some names are missing because this month's free name lookups are used up. */
+    namesLimited: boolean;
 }
 
 export interface RankSchedule {
@@ -111,6 +115,7 @@ export async function getBusinessPlace(locationName: string): Promise<BusinessPl
 
     const place: BusinessPlace = await getLocationPlace(locationName);
     // A business with no pin in its profile (service area only) may still have one on Maps.
+    // One lookup per business, ever (the answer is remembered), on a tier with its own 10,000 a month at no charge.
     if (place.placeId && (place.lat === null || place.lng === null) && PLACES_API_KEY) {
         try {
             const res = await fetch(`https://places.googleapis.com/v1/places/${place.placeId}`, {
@@ -288,8 +293,24 @@ export async function runScan(input: {
 
 /** How many competitors the league table lists (the business itself is always added). */
 const LEAGUE_SIZE = 10;
-/** Names looked up on Google in one go. Each is a paid lookup the first time, then remembered for good. */
+/** Names looked up on Google in one go. Each is a paid-tier lookup the first time, then remembered for good. */
 const NAME_LOOKUPS_PER_CALL = 40;
+/**
+ * A hard stop, so this app never costs money. Google allows 5,000 name lookups (Place Details Pro)
+ * a month at no charge, counted across every project on the billing account. This app stops at
+ * 2,000, which leaves room for anything else on the account. Past it, new names are simply not
+ * looked up until next month; scans themselves use the unlimited ids-only search and carry on.
+ */
+export const NAME_LOOKUPS_PER_MONTH = 2000;
+
+function usageMonth(): string {
+    return new Date().toISOString().slice(0, 7);
+}
+
+export async function nameLookupsThisMonth(): Promise<number> {
+    const { results } = await queryD1("SELECT name_lookups FROM places_usage WHERE month = ? LIMIT 1", [usageMonth()]);
+    return Number(results[0]?.name_lookups || 0);
+}
 const UNNAMED = "Unnamed business";
 
 /**
@@ -308,8 +329,20 @@ async function namesFor(ids: string[]): Promise<Map<string, string>> {
         results.forEach((r: any) => names.set(r.place_id, r.name));
     }
 
-    const missing = unique.filter((id) => !names.has(id)).slice(0, NAME_LOOKUPS_PER_CALL);
-    if (!missing.length || !PLACES_API_KEY) return names;
+    const wanted = unique.filter((id) => !names.has(id));
+    if (!wanted.length || !PLACES_API_KEY) return names;
+
+    // Count the lookups before making them: Google bills a lookup whether or not it comes back usable.
+    const left = NAME_LOOKUPS_PER_MONTH - (await nameLookupsThisMonth());
+    const missing = wanted.slice(0, Math.max(0, Math.min(NAME_LOOKUPS_PER_CALL, left)));
+    if (!missing.length) return names;
+    const counted = await queryD1(
+        `INSERT INTO places_usage (month, name_lookups) VALUES (?, ?)
+         ON CONFLICT(month) DO UPDATE SET name_lookups = name_lookups + excluded.name_lookups`,
+        [usageMonth(), missing.length]
+    );
+    // If the count cannot be written, do not spend: an uncounted lookup is how a limit gets passed.
+    if (!counted.success) return names;
 
     const fetched = await mapLimit(missing, 8, async (id) => {
         try {
@@ -365,7 +398,7 @@ function league(results: ScanResults, placeId: string): Omit<Competitor, "name">
 /** A scan with the league table and each point's top three by name, for the map page. */
 export async function viewScan(scan: RankScan & { results?: ScanResults | null }): Promise<RankScanView> {
     const { results, ...rest } = scan;
-    if (!results || !results.ids?.length) return { ...rest, competitors: [] };
+    if (!results || !results.ids?.length) return { ...rest, competitors: [], namesLimited: false };
 
     const table = league(results, scan.place_id);
     const listed = table.filter((c) => !c.you).slice(0, LEAGUE_SIZE);
@@ -376,11 +409,14 @@ export async function viewScan(scan: RankScan & { results?: ScanResults | null }
     // The table's names matter most, so they are asked for first if the lookup limit bites.
     const names = await namesFor([...rows.map((c) => c.placeId), ...tops.flat()]);
     const nameOf = (id: string) => names.get(id) || UNNAMED;
+    const unnamed = [...rows.map((c) => c.placeId), ...tops.flat()].some((id) => !names.has(id));
+    const namesLimited = unnamed && (await nameLookupsThisMonth()) >= NAME_LOOKUPS_PER_MONTH;
 
     return {
         ...rest,
         points: scan.points.map((p, i) => ({ ...p, top: (tops[i] || []).map(nameOf) })),
         competitors: rows.map((c) => ({ ...c, name: nameOf(c.placeId) })),
+        namesLimited,
     };
 }
 
@@ -540,4 +576,31 @@ export async function runDueSchedules(budgetMs: number): Promise<{ ran: number; 
         ]);
     }
     return { ran, failed, left: due.length - done };
+}
+
+// ---------- Usage, for the limit meter ----------
+
+export interface RankUsage {
+    /** Paid-tier name lookups made this month, and where this app stops. */
+    nameLookups: number;
+    nameLimit: number;
+    /** What Google allows at no charge; the app's stop sits well under it. */
+    googleFree: number;
+    scansToday: number;
+    scanLimit: number;
+}
+
+export async function rankUsage(): Promise<RankUsage> {
+    const since = new Date().toISOString().slice(0, 10);
+    const [names, scans] = await Promise.all([
+        nameLookupsThisMonth(),
+        queryD1("SELECT COUNT(*) AS n FROM rank_scans WHERE created_at >= ?", [since]),
+    ]);
+    return {
+        nameLookups: names,
+        nameLimit: NAME_LOOKUPS_PER_MONTH,
+        googleFree: GOOGLE_FREE_NAME_LOOKUPS,
+        scansToday: Number(scans.results[0]?.n || 0),
+        scanLimit: DAILY_SCAN_LIMIT,
+    };
 }
