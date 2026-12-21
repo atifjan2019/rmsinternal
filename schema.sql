@@ -94,3 +94,23 @@ CREATE TABLE IF NOT EXISTS rank_scans (
     created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_rank_scans_loc ON rank_scans (location_name, created_at);
+
+-- Rank heatmap, part 2: who else ranks at each point, and scans that repeat every week.
+-- rank_scans.results: JSON {ids: [place ids], at: [[index into ids, ...] per point, in rank order]}
+ALTER TABLE rank_scans ADD COLUMN results TEXT;
+ALTER TABLE rank_scans ADD COLUMN schedule_id TEXT; -- the weekly scan that produced it; NULL = run by hand
+CREATE TABLE IF NOT EXISTS place_names (place_id TEXT PRIMARY KEY, name TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS rank_schedules (
+    id TEXT PRIMARY KEY,
+    location_name TEXT NOT NULL,
+    keyword TEXT NOT NULL,
+    center_lat REAL NOT NULL,
+    center_lng REAL NOT NULL,
+    radius_m INTEGER NOT NULL,
+    grid INTEGER NOT NULL,
+    created_by TEXT,
+    created_at TEXT NOT NULL,
+    last_run_at TEXT,
+    last_error TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_rank_schedules_loc ON rank_schedules (location_name);

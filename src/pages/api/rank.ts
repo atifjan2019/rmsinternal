@@ -10,6 +10,7 @@ import {
     listScans,
     rankConfigured,
     runScan,
+    viewScan,
 } from "../../lib/rank";
 
 const json = (body: unknown, status = 200) =>
@@ -28,7 +29,7 @@ export const GET: APIRoute = async ({ request, url }) => {
             const scan = await getScan(id);
             if (!scan) return json({ error: "Scan not found." }, 404);
             if (!me.canLocation(scan.location_name)) return forbidden();
-            return json({ scan });
+            return json({ scan: await viewScan(scan) });
         }
 
         if (url.searchParams.get("overview")) {
@@ -84,7 +85,9 @@ export const POST: APIRoute = async ({ request }) => {
             grid,
             createdBy: me.username,
         });
-        return json({ scan });
+        // Read it back so the reply carries the competitors' names, as any later opening of it does.
+        const saved = await getScan(scan.id);
+        return json({ scan: saved ? await viewScan(saved) : { ...scan, competitors: [] } });
     } catch (err: any) {
         return json({ error: err.message }, 500);
     }

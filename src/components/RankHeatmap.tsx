@@ -14,6 +14,28 @@ interface Point {
     lng: number;
     /** 1 to 20, or 0 when the business is not in the first 20 results there. */
     rank: number;
+    /** The names of the top three there, when the scan recorded them. */
+    top?: string[];
+}
+
+interface Competitor {
+    placeId: string;
+    name: string;
+    avg_rank: number;
+    top3: number;
+    found: number;
+    you: boolean;
+}
+
+interface Schedule {
+    id: string;
+    keyword: string;
+    center_lat: number;
+    center_lng: number;
+    radius_m: number;
+    grid: number;
+    last_error: string | null;
+    next_run_at: string;
 }
 
 interface ScanSummary {
@@ -29,10 +51,19 @@ interface ScanSummary {
     total: number;
     created_by: string | null;
     created_at: string;
+    schedule_id?: string | null;
 }
 
 interface Scan extends ScanSummary {
     points: Point[];
+    competitors?: Competitor[];
+}
+
+const escapeHtml = (text: string) =>
+    text.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] as string);
+
+function day(iso: string): string {
+    return new Date(iso).toLocaleDateString("en-GB", { timeZone: "Europe/London", weekday: "short", day: "numeric", month: "short" });
 }
 
 const METRES_PER_MILE = 1609.344;
@@ -108,6 +139,8 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
     const [shown, setShown] = useState<Scan | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [running, setRunning] = useState(false);
+    const [schedules, setSchedules] = useState<Schedule[]>([]);
+    const [scheduling, setScheduling] = useState(false);
 
     const [keyword, setKeyword] = useState("");
     const [grid, setGrid] = useState(7);
@@ -132,6 +165,10 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
                 if (!res.ok) throw new Error(data.error || "Could not load the scans.");
                 setConfigured(data.configured !== false);
                 setScans(data.scans || []);
+                fetch(`/api/rank-schedules?location=${encodeURIComponent(location.name)}`)
+                    .then((r) => r.json())
+                    .then((d) => setSchedules(d.schedules || []))
+                    .catch(() => {});
                 const last: ScanSummary | undefined = (data.scans || [])[0];
                 if (last) {
                     setCentre({ lat: last.center_lat, lng: last.center_lng });
@@ -202,7 +239,7 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
         if (!mapReady || !L || !map.current || !layer.current) return;
         layer.current.clearLayers();
 
-        const points: { lat: number; lng: number; rank?: number }[] = shown ? shown.points : preview;
+        const points: { lat: number; lng: number; rank?: number; top?: string[] }[] = shown ? shown.points : preview;
         const size = dotSize(shown ? shown.grid : grid);
         for (const p of points) {
             const ranked = typeof p.rank === "number";
@@ -214,7 +251,16 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
                 iconAnchor: [size / 2, size / 2],
                 html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${bg};color:#fff;display:flex;align-items:center;justify-content:center;font:700 ${size <= 24 ? 10 : 12}px/1 system-ui,sans-serif;box-shadow:0 1px 4px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.9);opacity:${ranked ? 1 : 0.75}">${text}</div>`,
             });
-            L.marker([p.lat, p.lng], { icon, interactive: false, keyboard: false }).addTo(layer.current);
+            const marker = L.marker([p.lat, p.lng], { icon, interactive: !!(ranked && p.top?.length), keyboard: false });
+            if (ranked && p.top?.length) {
+                const rows = p.top.map((name, i) => `<li>${i + 1}. ${escapeHtml(name)}</li>`).join("");
+                const here = (p.rank as number) === 0 ? "not in the first 20" : `number ${p.rank}`;
+                marker.bindPopup(
+                    `<div style="font:13px/1.45 system-ui,sans-serif;min-width:170px"><strong>Top three here</strong><ol style="margin:4px 0 6px;padding:0;list-style:none">${rows}</ol><span style="color:#64748b">${escapeHtml(location.title)} is ${here}.</span></div>`,
+                    { closeButton: false }
+                );
+            }
+            marker.addTo(layer.current);
         }
 
         const c = shown ? { lat: shown.center_lat, lng: shown.center_lng } : centre;
@@ -238,7 +284,7 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
             else if (c) m.setView([c.lat, c.lng], 12, { animate: false });
         };
         refit.current();
-    }, [mapReady, shown, preview, centre, grid]);
+    }, [mapReady, shown, preview, centre, grid, location.title]);
 
     const open = useCallback(async (id: string) => {
         setError(null);
@@ -307,6 +353,49 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
         }
         setScans((list) => list.filter((s) => s.id !== id));
         if (shown?.id === id) setShown(null);
+    }
+
+    /** The weekly scan with the same keyword, centre, radius and grid as the scan on screen, if there is one. */
+    const weekly = shown
+        ? schedules.find(
+              (s) =>
+                  s.keyword.toLowerCase() === shown.keyword.toLowerCase() &&
+                  s.grid === shown.grid &&
+                  s.radius_m === shown.radius_m &&
+                  Math.abs(s.center_lat - shown.center_lat) < 1e-5 &&
+                  Math.abs(s.center_lng - shown.center_lng) < 1e-5
+          )
+        : undefined;
+
+    async function repeatWeekly() {
+        if (!shown) return;
+        setScheduling(true);
+        setError(null);
+        try {
+            const res = await fetch("/api/rank-schedules", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ scanId: shown.id }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Could not set up the weekly scan.");
+            setSchedules((list) => (list.some((s) => s.id === data.schedule.id) ? list : [data.schedule, ...list]));
+        } catch (err: any) {
+            setError(err.message);
+        } finally {
+            setScheduling(false);
+        }
+    }
+
+    async function stopWeekly(id: string) {
+        setError(null);
+        const res = await fetch(`/api/rank-schedules?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            setError(data.error || "Could not stop the weekly scan.");
+            return;
+        }
+        setSchedules((list) => list.filter((s) => s.id !== id));
     }
 
     const share = shown && shown.total ? Math.round((shown.top3 / shown.total) * 100) : 0;
@@ -411,6 +500,19 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
                             ? `${when(shown.created_at)} · ${shown.grid} by ${shown.grid} · ${miles(shown.radius_m)} radius`
                             : "The grey dots show where the next scan will check."
                     }
+                    actions={
+                        shown ? (
+                            weekly ? (
+                                <span className="inline-flex min-h-9 items-center rounded-full bg-emerald-500/[0.14] px-3.5 text-[13px] font-semibold text-emerald-900 ring-1 ring-inset ring-emerald-600/20">
+                                    Repeats weekly · next {day(weekly.next_run_at)}
+                                </span>
+                            ) : (
+                                <button type="button" className={btn.small} onClick={() => void repeatWeekly()} disabled={scheduling}>
+                                    {scheduling ? "Saving" : "Repeat every week"}
+                                </button>
+                            )
+                        ) : undefined
+                    }
                 />
                 {/* isolate: Leaflet's own layers stay under the app's menus and drawers. */}
                 <div className="relative isolate">
@@ -430,6 +532,69 @@ export default function RankHeatmap({ location }: { location: GbpLocation }) {
                     ))}
                 </div>
             </Card>
+
+            {shown && (
+                <Card>
+                    <CardHeader
+                        title="Who ranks here"
+                        description="The businesses that rank best across this grid for the keyword. Click a dot on the map to see the top three at that point."
+                    />
+                    {shown.competitors && shown.competitors.length > 0 ? (
+                        <div className="overflow-x-auto">
+                            <table className="w-full min-w-[460px] text-left text-sm">
+                                <thead>
+                                    <tr className="border-b border-line text-[12px] font-semibold text-muted">
+                                        <th className="px-4 py-2.5 font-semibold sm:px-5">Business</th>
+                                        <th className="px-3 py-2.5 text-right font-semibold">Average rank</th>
+                                        <th className="px-3 py-2.5 text-right font-semibold">In the top 3</th>
+                                        <th className="px-4 py-2.5 text-right font-semibold sm:px-5">Found at</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-line">
+                                    {shown.competitors.map((c, i) => (
+                                        <tr key={c.placeId} className={c.you ? "bg-seg" : ""}>
+                                            <td className="px-4 py-2.5 sm:px-5">
+                                                <span className="mr-2 text-muted">{i + 1}.</span>
+                                                <span className={c.you ? "font-bold text-ink" : "font-medium text-ink"}>{c.name}</span>
+                                                {c.you && <span className="ml-2 rounded-full bg-ink px-2 py-0.5 text-[11px] font-semibold text-white">This business</span>}
+                                            </td>
+                                            <td className="px-3 py-2.5 text-right font-semibold text-ink">{c.avg_rank}</td>
+                                            <td className="px-3 py-2.5 text-right text-body">{shown.total ? Math.round((c.top3 / shown.total) * 100) : 0}%</td>
+                                            <td className="px-4 py-2.5 text-right text-body sm:px-5">{c.found} of {shown.total}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    ) : (
+                        <p className="px-4 py-6 text-center text-sm text-muted sm:px-5">
+                            This scan was made before competitors were recorded. Run it again to see who ranks here.
+                        </p>
+                    )}
+                </Card>
+            )}
+
+            {schedules.length > 0 && (
+                <Card>
+                    <CardHeader title="Weekly scans" description="These run by themselves once a week and are added to the past scans." />
+                    <ul className="divide-y divide-line">
+                        {schedules.map((s) => (
+                            <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+                                <div className="min-w-0 flex-1">
+                                    <p className="truncate text-sm font-semibold text-ink">{s.keyword}</p>
+                                    <p className="text-[13px] text-muted">
+                                        {s.grid} by {s.grid} · {miles(s.radius_m)} · next on {day(s.next_run_at)}
+                                    </p>
+                                    {s.last_error && <p className="mt-0.5 text-[13px] font-medium text-red-700">Last run failed: {s.last_error}</p>}
+                                </div>
+                                <ConfirmButton className={btn.smallDanger} confirmLabel="Yes, stop" onConfirm={() => stopWeekly(s.id)}>
+                                    Stop
+                                </ConfirmButton>
+                            </li>
+                        ))}
+                    </ul>
+                </Card>
+            )}
 
             <Card>
                 <CardHeader title="Past scans" description="Open one to see it on the map." />
